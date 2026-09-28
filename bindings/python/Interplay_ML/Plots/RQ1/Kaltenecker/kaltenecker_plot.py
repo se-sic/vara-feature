@@ -1,19 +1,19 @@
-#
-
 from pathlib import Path
 from ....Sampling.Config import PyStrat, Techniques
-from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.colors import LinearSegmentedColormap, FuncNorm
+from matplotlib.ticker import MaxNLocator
 import matplotlib.pyplot as plot 
 import matplotlib.cm as cm
 import pandas as pd
 import numpy as np
+import math as math
 
 INPUT_PATH = Path("bindings/python/Interplay_ML/Stats/Out")
 PLOT_PATH = Path("bindings/python/Interplay_ML/Plots/RQ1")
 
 SAMPLE_SIZES = ["T1", "T2", "T3"]
 COLORMAP_GRID = LinearSegmentedColormap.from_list(
-    "blue_red_div", ["#ffffff","#6D071A"], N=256 #3A5A80" in the middle
+    "blue_red_div", ["#3A5A80", "#ffffff","#6D071A"], N=256
 )
 
 greys = cm.get_cmap("gray_r", 256)
@@ -22,6 +22,14 @@ COLORMAP_DIAG = LinearSegmentedColormap.from_list(
 )
 
 BORDER_COLOR_SIG = "#FFB000"
+METRICS = {"mre": r"$\overline{MRE}$", "var": "Var"}
+
+def sqrt_fwd(x):
+    return np.sign(x) * np.sqrt(np.abs(x))
+
+def sqrt_inv(x):
+    return np.sign(x) * (x ** 2)
+
 
 def getRQ1Wides(metric, t):
     df = pd.read_csv(INPUT_PATH / f"rq1_wide_{metric}_{t}.csv", index_col=0)
@@ -41,13 +49,13 @@ def getRQ1Posthoc(metric, t):
 
 def create_diagonals(wide_csv, tech, strat):
     cols = [f"{s}_{tech}" for s in strat]
-    return wide_csv[cols].mean(axis=0).values.reshape(1, -1)
+    return wide_csv[cols].median(axis=0).values.reshape(1, -1)
 
 def create_offdiagonal(wide_csv, tech_row, tech_col, strat):
     cols_rows = [f"{s}_{tech_row}" for s in strat]
     cols_col = [f"{s}_{tech_col}" for s in strat]
     diff = wide_csv[cols_rows].values - wide_csv[cols_col].values
-    return diff.mean(axis=0).reshape(1, -1)
+    return np.median(diff, axis=0).reshape(1, -1)
 
 def count_sig_bh(tech_row, tech_col, strat, posthoc):
     return sum(1 for s in strat if posthoc.get((f"{s}_{tech_row}", f"{s}_{tech_col}"), False))
@@ -70,10 +78,11 @@ def plot_kaltenecker(metric, t, strat, out):
     diag_df = np.concatenate([create_diagonals(wide_df, tech, strat).flatten() for tech in Techniques])
     diag_vmin, diag_vmax = float(diag_df.min()), float(diag_df.max())
     offdiag_df = np.concatenate([create_offdiagonal(wide_df, t_r, t_c, strat).flatten() for t_r in Techniques for t_c in Techniques if t_r != t_c])
-    offdiag_max = float(np.quantile(np.abs(offdiag_df), 0.75))
+    offdiag_max = float(np.abs(offdiag_df).max()) #np.quantile with q=0.75
+    offdiag_norm = FuncNorm((sqrt_fwd, sqrt_inv), vmin=-offdiag_max, vmax=offdiag_max)
     offdiag__vmin, offdiag_vmax = -offdiag_max, offdiag_max
 
-    threshold = 4 if len(strat) == 6 else 3
+    threshold = math.ceil(2*len(strat)/3)
 
     fig, axes = plot.subplots(len(Techniques), len(Techniques), figsize=(14,10))
     fig.subplots_adjust(wspace=0.1, hspace=0.1, left=0.10, right=0.85, top=0.85, bottom=0.15)
@@ -89,7 +98,7 @@ def plot_kaltenecker(metric, t, strat, out):
                 diag_im = ax.imshow(mx, cmap=COLORMAP_DIAG, vmin=diag_vmin, vmax=diag_vmax, aspect="auto")
             else:
                 mx = create_offdiagonal(wide_df, tech_row, tech_col, strat)
-                off_im = ax.imshow(mx, cmap=COLORMAP_GRID, vmin=offdiag__vmin, vmax=offdiag_vmax, aspect="auto")
+                off_im = ax.imshow(mx, cmap=COLORMAP_GRID, norm=offdiag_norm, aspect="auto") #vmin=offdiag__vmin, vmax=offdiag_vmax, aspect="auto")
                 if count_sig_bh(tech_row, tech_col, strat, posthoc_df) >= threshold:
                     for spine in ax.spines.values():
                         spine.set_linewidth(4)
@@ -117,11 +126,18 @@ def plot_kaltenecker(metric, t, strat, out):
 
     diag_cax = fig.add_axes((0.9, 0.5, 0.015, 0.3))  
     diag_colbar = fig.colorbar(diag_im, cax=diag_cax) # type: ignore
-    diag_colbar.set_label(f"{metric.upper()} (diagonal)", fontsize=14)
+    diag_colbar.set_label(f"{METRICS[metric]} (diagonal)", fontsize=14)
+    diag_colbar.ax.yaxis.set_major_locator(MaxNLocator(nbins=5))
 
     offdiag_cax = fig.add_axes((0.9, 0.15, 0.015, 0.3))
     offdiag_colbar = fig.colorbar(off_im, cax=offdiag_cax) # type: ignore
-    offdiag_colbar.set_label("row - column difference (off-diagonal)", fontsize=14)
+    offdiag_colbar.set_label("row $-$ column difference (off-diagonal)", fontsize=14)
+
+    exp = np.floor(np.log10(offdiag_max))
+    nice = np.floor(offdiag_max / (10 ** exp)) * (10 ** exp)
+    ticks = [-nice, -nice/4, 0, nice/4, nice]
+    offdiag_colbar.set_ticks(ticks)
+    offdiag_colbar.set_ticklabels([f"{t:g}".replace("-", "-") for t in ticks])
 
     fig.savefig(out, format="pdf", bbox_inches="tight")
     plot.close(fig)

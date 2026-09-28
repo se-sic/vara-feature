@@ -6,7 +6,8 @@
 # This way W tells us if we can be confident in that ranking
 
 from pathlib import Path 
-import  matplotlib.pyplot as plot 
+from matplotlib.ticker import MultipleLocator
+import  matplotlib.pyplot as plot
 import pandas as pd
 
 INPUT_PATH = Path("bindings/python/Interplay_ML/Stats/Out/rq1_stats_res.csv")
@@ -32,15 +33,15 @@ def plot_kendall(df, Out):
         "legend.fontsize": 13,
         "pdf.fonttype": 42,
     })
-    fig, axes = plot.subplots(figsize=(10, 5))
+    fig, axes = plot.subplots(figsize=(10, 3.5))
 
     x = list(range(len(SAMPLE_SIZES)))
 
-    for metric, marker, color, label, y_off in [("mre", "o", "#B23A48", r"$\overline{MRE}$", 12), ("var", "s", "#3A5A80", r"$Var$", 10)]:
+    for metric, marker, color, label, y_off in [("mre", "o", "#B23A48", r"$\overline{MRE}$", 10), ("var", "s", "#3A5A80", r"$Var$", -18)]:
         y = (df[df["metric"] == metric].set_index("size").reindex(SAMPLE_SIZES)["w_kendall"].to_numpy())
         axes.plot(x, y, marker=marker, color=color, label=label, linewidth=2, markersize=8, zorder=3)
         for x_i, y_i in zip(x, y):
-            axes.annotate(f"{y_i:.2f}", (x_i, y_i), textcoords="offset points", xytext=(0,y_off), fontsize=11, color=color, zorder=4)
+            axes.annotate(f"{y_i:.2f}", (x_i, y_i), textcoords="offset points", xytext=(0,y_off), ha="center", fontsize=11, color=color, zorder=4)
     
     #y_axis = axes.get_yaxis_transform()
     #for bench, name in KENDALL_W_THRESHOLD:
@@ -51,10 +52,12 @@ def plot_kendall(df, Out):
     axes.set_xticklabels([f"$t= {i+1}$" for i in x])
     axes.set_xlabel("Reference sample size")
     axes.set_ylabel("Kendall's $W$")
-    axes.set_ylim(0, 0.7)
+    axes.set_ylim(0, 0.6)
     axes.set_xlim(-0.3, len(SAMPLE_SIZES)-0.7)
     axes.legend(loc="upper center", bbox_to_anchor=(0.5, 1.12), ncol=2, frameon=False)
-    axes.grid(axis="y", linestyle=":", linewidth=0.4)
+    axes.yaxis.set_major_locator(MultipleLocator(0.2))
+    axes.yaxis.set_minor_locator(MultipleLocator(0.1))
+    axes.grid(axis="y", which="both", linestyle=":", linewidth=0.4)
     axes.spines["top"].set_visible(False)
     axes.spines["right"].set_visible(False)
 

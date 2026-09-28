@@ -22,8 +22,8 @@ TECHNIQUE_COLORS = {
     "SVR":  "#937860",
 }
 STRATEGY_HATCHES={
-    "random": "oo",
-    "twise": "**",
+    "random": "o",
+    "twise": "*",
     "sbs": "///",
     "rsbs": "\\\\",
     "dbs": "++",
@@ -69,7 +69,7 @@ def draw_boxplot(ax, names, values, colors, hatches, metric):
     ax.set_xticklabels(names, rotation=45, ha="right")
     ax.set_yscale("log")
     ax.yaxis.set_major_formatter(LogFormatterSciNotation())
-    ax.set_ylabel(f"{'MRE' if metric == 'mre' else 'Var'} (log scale)")
+    ax.set_ylabel((r"$\overline{MRE}$" if metric == "mre" else r"$MRE_r$" if metric == "mre_sys" else r"$Var$") + " (log scale)")
     ax.grid(axis="y", linestyle=":", linewidth=0.5, alpha=0.5)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
@@ -78,9 +78,11 @@ def draw_boxplot(ax, names, values, colors, hatches, metric):
 def add_legend(ax, strats):
     tech_cols = [patches.Patch(color=TECHNIQUE_COLORS[tech], alpha=0.85, label=tech) for tech in Techniques]
     strat_patches = [patches.Patch(facecolor="white", edgecolor="black", hatch=STRATEGY_HATCHES[strat], label=strat) for strat in strats]
-    leg1 = ax.legend(handles=tech_cols, title="Learning Technique", loc="upper left", bbox_to_anchor=(0.0, 1.20), frameon=False, ncol=len(Techniques)/2, title_fontsize=11)
+    leg1 = ax.legend(handles=tech_cols, title="Learning Technique", loc="upper left", bbox_to_anchor=(0.0, 1.20), frameon=False, ncol=len(Techniques)/2, 
+                     title_fontsize=11, handleheight=1.5, handlelength=2.5)
     ax.add_artist(leg1)
-    ax.legend(handles=strat_patches, title="Sampling Strategy", loc="upper left", bbox_to_anchor=(0.55, 1.20), frameon=False, ncol=len(strats)/2, title_fontsize=11)
+    ax.legend(handles=strat_patches, title="Sampling Strategy", loc="upper left", bbox_to_anchor=(0.55, 1.20), frameon=False, ncol=len(strats)/2, 
+              title_fontsize=11, handleheight=1.5, handlelength=2.5)
 
 def plot_boxes(metric, t, strats, out):
     plot.rcParams.update({
@@ -178,7 +180,7 @@ def plot_boxes_per_system(strats, out):
         sorted_hatches = [STRATEGY_HATCHES[name.split("_", 1)[0]] for name in sorted_names]
 
         fig, axes = plot.subplots(figsize=(14, 7))
-        draw_boxplot(axes, sorted_names, sorted_values, sorted_colors, sorted_hatches, "mre")
+        draw_boxplot(axes, sorted_names, sorted_values, sorted_colors, sorted_hatches, "mre_sys")
         add_legend(axes, list(strats))
 
         fig.tight_layout()

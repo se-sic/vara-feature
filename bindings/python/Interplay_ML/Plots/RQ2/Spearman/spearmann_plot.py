@@ -40,26 +40,26 @@ def plot_spearman(metric, out):
 
     vmin_data = rho_mx.values.min()
     vmax_data = rho_mx.values.max()
-    im = axes.imshow(rho_mx.values, cmap=COLORMAP_GRID, vmin=vmin_data, vmax=vmax_data, aspect="auto") # type: ignore
+    im = axes.imshow(rho_mx.values, cmap=COLORMAP_GRID, vmin=-1, vmax=1, aspect="auto") # type: ignore
 
     axes.set_xticks(range(len(Techniques)))
     axes.set_xticklabels(Techniques, rotation=45, ha="right")
     axes.set_yticks(range(len(Systems)))
     axes.set_yticklabels(Systems)
-    axes.set_title(f"Spearman rho ({metric.upper()} vs. proportion)", fontsize=10, weight="bold", pad=8)
+    axes.set_title(f"Spearman $\rho$ ({metric.upper()} vs. proportion)", fontsize=10, weight="bold", pad=8)
 
     for i, sys in enumerate(Systems):
         for j, tech in enumerate(Techniques):
             val = rho_mx.at[sys,tech]
-            text_color = "black"
+            text_color = "white"
             axes.text(j, i, f"{val:.2f}", ha="center", va="center", fontsize=10, color=text_color)
             if not sig_mx.at[sys, tech]:
                 axes.add_patch(Rectangle(
-                    (j - 0.5, i -0.5), 1, 1, fill=False, edgecolor="black", linewidth=2, zorder=5
+                    (j - 0.5, i - 0.5), 1, 1, fill=False, hatch = "///", edgecolor="grey", linewidth=0, zorder=5
                 ))
 
     col_bar = fig.colorbar(im, ax=axes, shrink=1, pad=0.05)
-    col_bar.set_label(f"Spearman rho ({metric.upper()})", fontsize=10)
+    col_bar.set_label(f"Spearman $\rho$ ({metric.upper()})", fontsize=10)
 
     fig.tight_layout()
     fig.savefig(out, format="pdf", bbox_inches="tight")

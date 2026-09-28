@@ -12,6 +12,10 @@ SORT_PROPS = sorted(Proportions)
 PROP_PAIRS = [(SORT_PROPS[i], SORT_PROPS[i+1]) for i in range(len(SORT_PROPS)-1)]
 PROP_LABELLED_PAIRS = [f"{prop_to_str(p1)}->{prop_to_str(p2)}" for p1, p2 in PROP_PAIRS]
 
+
+def spearman_rho(x, y):
+    return stats.spearmanr(x, y).statistic # type:ignore
+
 def spearman(df, value_cols):
     rows = []
     for (sys, tech), g in df.groupby(["system", "technique"]):
@@ -19,18 +23,26 @@ def spearman(df, value_cols):
         num_rows = len(g)
         if num_rows < 3:
             raise Exception(f"{sys}/{tech}: only {num_rows} many proportions, Spearman cant be computed")
-        res = stats.spearmanr(g["proportion"].to_numpy(), g[value_cols].to_numpy())
-        rho, p = float(res.statistic), float(res.pvalue) # type:ignore
+        x, y = g["proportion"].to_numpy(), g[value_cols].to_numpy()
+        rho = float(spearman_rho(x, y)) # type:ignore
+        res = stats.permutation_test((y, ), lambda y_perm: spearman_rho(x, y_perm), permutation_type="pairings", 
+                                     alternative="two-sided", n_resamples=np.inf) # type:ignore
+        p = float(res.pvalue) # type:ignore
         rows.append({
             "system": sys,
             "technique": tech,
             "num_rows": num_rows,
             "rho": rho,
-            "p": p,
-            "sig": p < 0.05,
+            "p": p
         })
+
+    rho_df = pd.DataFrame(rows)
+
+    _, p_bh, _, _ = multipletests(rho_df["p"].to_numpy(), alpha=0.05, method="fdr_bh") # type: ignore
+    rho_df["p_bh"] = p_bh
+    rho_df["sig"] = rho_df["p_bh"] < 0.05
     
-    return pd.DataFrame(rows).sort_values(["technique", "system"]).reset_index(drop=True)
+    return rho_df.sort_values(["technique", "system"]).reset_index(drop=True)
 
 def summarize_tech(df):
     rows = []
@@ -49,7 +61,7 @@ def summarize_tech(df):
             "min_rho": float(np.min(rhos)),
             "max_rho": float(np.max(rhos)),
             "num_neg": int((rhos < 0).sum()),
-            "num_sig_neg": int(((rhos < 0) & (g["p"].to_numpy() < 0.05)).sum()),
+            "num_sig_neg": int(((rhos < 0) & g["sig"].to_numpy()).sum()),
             "wilcoxon_statistic": statistic,
             "wilcoxon_p": p,
             "sig_decrease": p < 0.05,
@@ -130,6 +142,46 @@ def pairwise_wilcoxon_test(df):
                             on=["system", "technique", "label"], how="left")
         
     return new_df.sort_values(["technique", "label", "system"]).reset_index(drop=True)
+
+def pairwise_var_bf_test(df):
+    wide_rq2 = (df.pivot_table(index=["system", "technique", "seed"],
+                               columns="size_type", values="mre", aggfunc="first").reset_index())
+    rows = []
+    for (sys, tech), g in wide_rq2.groupby(["system", "technique"]):
+        g = g.sort_values("seed")
+        for (p1, p2), label in zip(PROP_PAIRS, PROP_LABELLED_PAIRS):
+            if is_capped(sys, tech, p1, p2):
+                rows.append({"system": sys, "technique": tech, "label": label,
+                             "var_prop1": np.nan, "var_prop2": np.nan, "log10_ratio": np.nan,
+                             "stats": np.nan, "p": np.nan, "capped": True})
+                continue
+            df_prop1 = g[prop_to_str(p1)].to_numpy()
+            df_prop2 = g[prop_to_str(p2)].to_numpy()
+            if np.isnan(df_prop1).any() or np.isnan(df_prop2).any():
+                raise Exception(f"NaN in {sys}/{tech} at {label}")
+            dev_prop1 = np.abs(df_prop1 - np.median(df_prop1))
+            dev_prop2 = np.abs(df_prop2 - np.median(df_prop2))
+            if np.all(dev_prop1 == 0) and np.all(dev_prop2 == 0):
+                stat_val, p = np.nan, 1.0
+            else:
+                res = stats.ttest_ind(dev_prop2, dev_prop1, alternative="less") # type: ignore
+                stat_val, p = float(res.statistic), float(res.pvalue) # type: ignore
+            
+            var_prop1 = float(np.var(df_prop1, ddof=1))
+            var_prop2 = float(np.var(df_prop2, ddof=1))
+            
+            rows.append({"system": sys, "technique": tech, "label": label, "var_prop1": var_prop1, 
+                         "var_prop2": var_prop2, "log10_ratio": float(np.log10(var_prop2 / var_prop1)), "stats": stat_val, "p": p, "capped": False})
+        
+    new_df = pd.DataFrame(rows)
+    df_non_capped = new_df[~new_df["capped"]].copy()
+    _, p_bh, _, _ = multipletests(df_non_capped["p"].to_numpy(), alpha=0.05, method="fdr_bh")
+    df_non_capped["p_bh"] = p_bh
+    df_non_capped["sig_bh"] = df_non_capped["p_bh"] < 0.05
+    new_df = new_df.merge(df_non_capped[["system", "technique", "label", "p_bh", "sig_bh"]], 
+                            on=["system", "technique", "label"], how="left")
+        
+    return new_df.sort_values(["technique", "label", "system"]).reset_index(drop=True)
     
 def summarize_pair_tech(df):
     label_order = {label: idx for idx, label in enumerate(PROP_LABELLED_PAIRS)}
@@ -146,6 +198,21 @@ def summarize_pair_tech(df):
     new_df["order"] = new_df["label"].map(label_order)
     return new_df.sort_values(["technique", "order"]).drop(columns="order").reset_index(drop=True)
 
+def summarize_var_pair_tech(df):
+    label_order = {label: idx for idx, label in enumerate(PROP_LABELLED_PAIRS)}
+    rows = []
+    for (tech, step), g in df.groupby(["technique", "label"]):
+        df_non_capped = g[~g["capped"]]
+        num_rows = len(df_non_capped)
+        rows.append({
+            "technique": tech, "label": step, "num_systems": num_rows, "num_sig_bh": int(df_non_capped["sig_bh"].sum()) if num_rows else 0, 
+            "median_p": float(df_non_capped["p"].median()) if num_rows else np.nan,
+            "median_log10_ratio": float(df_non_capped["log10_ratio"].median()) if num_rows else np.nan,
+        })
+    new_df = pd.DataFrame(rows)
+    new_df["order"] = new_df["label"].map(label_order)
+    return new_df.sort_values(["technique", "order"]).drop(columns="order").reset_index(drop=True)
+
 def run_wilcoxon():
     res_data = getRQ2Files()
     df = pairwise_wilcoxon_test(res_data)
@@ -156,10 +223,21 @@ def run_wilcoxon():
     with pd.option_context("display.width", 200, "display.max_columns", 20, "display.float_format", "{:.4g}".format):
         print(summary_df.to_string(index=False))
 
+def run_var_bf():
+    res_data = getRQ2Files()
+    df = pairwise_var_bf_test(res_data)
+    df.to_csv(OUT_PATH / "rq2_var_prop_comparison.csv", index=False) # type: ignore
+
+    summary_df = summarize_var_pair_tech(df)
+    summary_df.to_csv(OUT_PATH / "rq2_var_summary_per_tech.csv", index=False)
+    with pd.option_context("display.width", 200, "display.max_columns", 20, "display.float_format", "{:.4g}".format):
+        print(summary_df.to_string(index=False))
+
 def run():
     OUT_PATH.mkdir(parents=True, exist_ok=True)
     run_spearman()
     run_wilcoxon()
+    run_var_bf()
 
 if __name__ == "__main__":
     run()

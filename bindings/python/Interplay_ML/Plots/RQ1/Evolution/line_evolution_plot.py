@@ -30,6 +30,8 @@ TECHNIQUE_SIGNS = {
     "SVR":  "P",
 }
 
+METRIC = { "mre" : r"$\overline{MRE}$", "var" : "Var"}
+
 def getRQ1Wides(metric, t):
     df = pd.read_csv(INPUT_PATH / f"rq1_wide_{metric}_{t}.csv", index_col=0)
     return df
@@ -78,8 +80,8 @@ def plot_line_evolution(metric, strats, out, use_log):
     axes.set_xticks(x)
     axes.set_xticklabels([f"$t= {i+1}$" for i in x])
     axes.set_xlabel("Reference sample size")
-    axes.set_ylabel(f"{metric.upper()} (median across systems and strategies)")
-    axes.set_xlim(-0.2, len(SAMPLE_SIZES) - 1)
+    axes.set_ylabel(f"{METRIC[metric]} (median across systems and strategies)")
+    axes.set_xlim(-0.2, len(SAMPLE_SIZES) - 1 + 0.2)
     axes.grid(axis="y", linestyle=":", linewidth=0.5, alpha=0.5)
     axes.spines["top"].set_visible(False)
     axes.spines["right"].set_visible(False)

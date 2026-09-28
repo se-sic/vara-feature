@@ -2,7 +2,7 @@
 
 from pathlib import Path
 from ....Sampling.Config import PyStrat, Techniques, Systems
-from matplotlib.ticker import ScalarFormatter
+from matplotlib.ticker import ScalarFormatter, LogFormatterMathtext
 from matplotlib.lines import Line2D
 import matplotlib.pyplot as plot 
 import matplotlib.patches as patches
@@ -15,6 +15,8 @@ PLOT_PATH = Path("bindings/python/Interplay_ML/Plots/RQ2")
 SKIPPED_SYSTEM = {"VP9", "JavaGC"}
 SKIPPED_TECHS = {"kNN", "KRR", "SVR"}
 SKIPPED_PROPS = {0.15, 0.20}
+
+METRIC = {"mre": r"$\overline{MRE}$", "var": r"$Var$"}
 
 SYSTEM_COLORS = {
     "7z":           "#4C72B0",
@@ -87,13 +89,13 @@ def plot_curves(metric, out, use_log):
 
             if use_log:
                 ax.set_yscale("log")
-                ax.yaxis.set_major_formatter(ScalarFormatter())
+                ax.yaxis.set_major_formatter(ScalarFormatter()) if metric == "mre" else ax.yaxis.set_major_formatter(LogFormatterMathtext())
     
     for ax in axes[3:]:
         ax.set_xlabel("")
     fig.supxlabel("Proportion of the valid configuration space", fontsize=12)
     for i in (0, 3):
-        axes[i].set_ylabel(f"{metric.upper()} (log scale)" if use_log else f"{metric.upper()}")
+        axes[i].set_ylabel(f"{METRIC[metric]} (log scale)" if use_log else f"{METRIC[metric]}")
     
     handles, labels = [], []
     for sys in Systems:
