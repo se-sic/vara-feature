@@ -1,5 +1,5 @@
 set(VARA_FEATURE_TEST_UNITS VaRAFeatureUnitTests VaRAConfigurationUnitTests
-                            VaRASamplingUnitTests VaRASolverUnitTests
+                            VaRASamplingUnitTests VaRASolverUnitTests VaRABDDSampleUnitTests
 )
 set(VARA_FEATURE_LIBS VaRAFeature VaRAConfiguration VaRASampling)
 if(VARA_FEATURE_USE_Z3_SOLVER)
@@ -77,4 +77,5 @@ if(VARA_FEATURE_USE_Z3_SOLVER)
   add_subdirectory(Solver)
 endif()
 add_subdirectory(Utils)
+add_subdirectory(BDDSample)
 add_subdirectory(resources)
