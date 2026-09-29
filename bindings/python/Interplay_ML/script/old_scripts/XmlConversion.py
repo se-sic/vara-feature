@@ -1,11 +1,12 @@
+
 import os
 import glob
 import csv
 import pandas as pd
 from pathlib import Path
 import xml.etree.ElementTree as Et
-from .Config import Workspace
-from ...ml.script.data_helper import parse_xml_to_csv, load_feature_model_and_extract_names
+from bindings.python.Interplay_ML.Sampling.Config import Workspace
+from bindings.python.ml.script.data_helper import parse_xml_to_csv, load_feature_model_and_extract_names
 
 PERF_NAMES = ["Performance", "GC Time", "UserTime"]
 
@@ -14,7 +15,6 @@ def parse_xml_to_csv_new(xml_file_path, csv_file_path, features):
     root = tree.getroot()
 
     key = None
-    # Determine the correct key by inspecting the first 5 rows
     for row in root.findall('row')[:5]:
         if row.find('data[@column="Configuration"]') is not None:
             key = 'column'
@@ -43,7 +43,7 @@ def parse_xml_to_csv_new(xml_file_path, csv_file_path, features):
             continue
         config = config_element.text.strip() # type: ignore
         performance = float(performance_element.text.strip()) # type: ignore
-        row_data = [0] * (len(column_names) - 1)  # Initialize Configuration with all zeros
+        row_data = [0] * (len(column_names) - 1)
 
         for feature in config.split(','):
             feature = feature.strip()

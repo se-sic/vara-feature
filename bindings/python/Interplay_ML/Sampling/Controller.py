@@ -2,13 +2,16 @@ import argparse, subprocess, csv
 from .PythonSampler import variant_sampler
 from .Config import Workspace, Bin, Sizes, SatCounts, Samples, Systems, TSize, Runs, Proportions
 
-#---------------- Functions to call C++ main.cpp ----------------#‚
+#---------------- Functions to call C++ main.cpp ----------------#
+
+# Run the C++ sampler in for t-wise sampling sizes, returned as a .csv
 def cpp_tsizes(system_path, tsize):
     r = subprocess.run([str(Bin), system_path, "tsizes", str(tsize)], capture_output=True, text=True)
     if r.returncode != 0:
         raise Exception(f"Error getting t size {tsize} for sampling system {system_path}: {r.stderr}\n")
     return int(r.stdout.strip().split("\n")[-1])
 
+# Run the C++ sampler for one t-wise or random sample
 def cpp_sample(system_path, strategy, rq, t, sample_size=None, seed=None, prop=None):
     args = [str(Bin), system_path, "sample", strategy]
     if strategy == "twise":
@@ -19,13 +22,15 @@ def cpp_sample(system_path, strategy, rq, t, sample_size=None, seed=None, prop=N
     r = subprocess.run(args, capture_output=True, text=True)
     if r.returncode != 0:
         raise Exception(f"Error sampling system {system_path} with strategy {strategy}: {r.stderr}\n")
-    
+
+# Run the C++ sampler to get the number of valid configurations for a system 
 def cpp_sat_count(system_path):
     r = subprocess.run([str(Bin), system_path, "sat_count"], capture_output=True, text=True)
     if r.returncode != 0:
         raise Exception(f"Error getting sat count for system {system_path}: {r.stderr}\n")
     return int(r.stdout.strip().split("\n")[-1])
 
+# Draw samples for seed 0, which can then be used for tuning
 def tuning_samples(system):
     if not Sizes.exists():
         raise Exception("first generate twise reference sizes")
@@ -38,14 +43,9 @@ def tuning_samples(system):
         cpp_sample(system_path, "random", 2, t= None, sample_size=size, seed=0, prop=p)
 
 #---------------- Functions to precompute tsizes and to compute valid configs ----------------#
+        
+# Write per-system t-wise sample sizes to a .csv
 def writeTSizes(system, t):
-    #rows = []
-    #for Sys in Systems:
-    #    system_path = Workspace / f"Random_Sampler/examples/{Sys}.xml"
-    #    print(f"{Sys}\n")
-    #    for t in TSize:
-    #        print(f"Running {Sys} on T {t}\n")
-    #        rows.append({"System": Sys, "T": t, "Sample Size": cpp_tsizes(system_path, t)})
     Samples.mkdir(parents=True, exist_ok=True)
     system_path = Workspace / f"Random_Sampler/examples/{system}.xml"
     size = cpp_tsizes(system_path=system_path, tsize=t)
@@ -54,6 +54,7 @@ def writeTSizes(system, t):
        csv.writer(f).writerow([system, t, size])
     print(f"{system}, {t}, {size}")
 
+# Merge the resulting t-wise sample sizes to one file
 def mergeTSizes():
     rows = []
     for fileFrag in sorted(Samples.glob("tsize_*.csv")):
@@ -76,6 +77,7 @@ def getSampleSize():
     with open(Sizes) as f: 
         return {(row["System"], int(row["T"])): int(row["Sample Size"]) for row in csv.DictReader(f)}
 
+# Write per-system number of valid configurations to a .csv
 def writeValidConfifgs():
     rows = []
     for Sys in Systems:
@@ -94,6 +96,8 @@ def getValidConifgs():
         return {row["System"]: int(row["Sat Count"]) for row in csv.DictReader(f)}
 
 #---------------- Function for sampling ----------------#
+
+# Generate the sampel for one (rq, system, strategy) combination
 def run(rq, system, strategy, t=None, prop=None):
     if not Sizes.exists():
         for Sys in Systems: 
@@ -119,7 +123,7 @@ def run(rq, system, strategy, t=None, prop=None):
     else:
         for r in range(1, Runs + 1):
             if strategy == "random":
-                cpp_sample(system_path, "random", rq, t=t ,sample_size=sample_size, seed=r, prop=prop),  # type: ignore
+                cpp_sample(system_path, "random", rq, t=t ,sample_size=sample_size, seed=r, prop=prop)
             else:
                 variant_sampler(system_path=system_path, strategy=strategy, sample_size=sample_size, seed=r, t=t)
 

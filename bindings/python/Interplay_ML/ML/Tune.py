@@ -14,6 +14,7 @@ from ..Sampling.Config import Systems, Workspace, TSize, Proportions, GridPaths,
 
 Grid_dir_path = GridPaths.parent
 
+# Tune one technique on a sample (X_S, Y_S) via 5-fold cross-validation. Applies the cap for lare system (JavaGC, VP9) for kNN, KRR and SVR.
 def tune_helper(technique, X_S, grid_params, estimator, Y_S, system):
     cap = set_cap(system)
 
@@ -42,6 +43,7 @@ def tune_helper(technique, X_S, grid_params, estimator, Y_S, system):
     grid_params = search.best_params_
     return grid_params
 
+# Tune all techniques for one system on the seed-0 random samples of each t and proportion
 def grid_tune(system):
     out = {}
     true_data = getTrueData(system)
@@ -53,7 +55,6 @@ def grid_tune(system):
         for technique, (estimator, grid_params) in ml_models().items():
             out[f"{system}/{technique}/rq1/T{t}"] = tune_helper(technique, X_S, grid_params, estimator, Y_S, system)
             print(f"{system}/{technique}/rq1/T{t}", flush=True)
-            #print(out[f"{system}/{technique}/rq1/T{t}"], flush=True)
 
     for p in Proportions:
         sample_data = getSample("random", system, None, 0, 2, p)
@@ -61,13 +62,13 @@ def grid_tune(system):
         for technique, (estimator, grid_params) in ml_models().items():
             out[f"{system}/{technique}/rq2/Prop{p}"] = tune_helper(technique, X_S, grid_params, estimator, Y_S, system)
             print(f"{system}/{technique}/rq2/Prop{p}", flush=True)
-            #print(out[f"{system}/{technique}/rq2/Prop{p}"], flush=True)
     
     Grid_dir_path.mkdir(parents=True, exist_ok=True)
     Grid_single = Grid_dir_path/f"{system}.json"
     json.dump(out, open(Grid_single, "w"), indent=2, default=str)
     print(f"{system} is tuned", flush=True)
 
+# Concatenate per-system grids into one file and verify completeness
 def merge_grids():
     merged = {}
     grid_singles = sorted(g for g in glob.glob(str(Grid_dir_path / "*.json")) if not g.endswith("grid_search_params.json"))

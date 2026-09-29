@@ -9,9 +9,10 @@
 #SBATCH --mail-type=END,FAIL
 
 set -e
-cd /scratch/mani00001/vara-feature-1
+REPO=$(cd "$SLURM_SUBMIT_DIR/../../../.." && pwd)
+cd "$REPO"
 source .venv/bin/activate
-export PYTHONPATH="/scratch/mani00001/vara-feature-1/build/bindings/python/vara-feature:$PYTHONPATH"
+export PYTHONPATH="$REPO/build/bindings/python/vara-feature:$PYTHONPATH"
 
 SYSTEMS=(7z BerkeleyDBC Dune Hippacc Irzip JavaGC LLVM Polly VP9 x264)
 

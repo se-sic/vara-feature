@@ -40,7 +40,7 @@ def generate_randomSolverVariants(feature_model: vf.feature_model.FeatureModel, 
         config = _create_configuration_from_model(model, features_to_consider=features_to_consider, var_to_feature=var_to_feat)
         if not _is_duplicate_configuration(configuration=config, configurations=configurations):
             configurations.append(config)
-        constraints.append([-literal for literal in model if abs(literal) in var_to_feat]) # To exclude already considered constraints, we flip the literals to make this rule no be considered again
+        constraints.append([-literal for literal in model if abs(literal) in var_to_feat]) # We flip the literals to make this rule not be considered again
     solver.delete()
     return configurations
 

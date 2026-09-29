@@ -1,9 +1,10 @@
 #!/bin/bash
 
 set -e
-cd /scratch/mani00001/vara-feature-1
+REPO=$(cd "$SLURM_SUBMIT_DIR/../../../.." && pwd)
+cd "$REPO"
 source .venv/bin/activate
-export PYTHONPATH="/scratch/mani00001/vara-feature-1/build/bindings/python/vara-feature:$PYTHONPATH"
+export PYTHONPATH="$REPO/build/bindings/python/vara-feature:$PYTHONPATH"
 
 SYS=$1
 T=$2

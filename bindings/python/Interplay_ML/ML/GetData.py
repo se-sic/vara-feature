@@ -2,6 +2,7 @@ from ..Sampling.Config import Samples, System_CSV
 import pandas as pd
 import numpy as np
 
+# Load the sample of one run from the Samples folder
 def getSample(strategy, system, t, seed=None, rq=None, prop=None):
     if rq is not None:
         if rq == 1:
@@ -32,6 +33,7 @@ def getSample(strategy, system, t, seed=None, rq=None, prop=None):
         df.attrs["system"] = system
         return df 
 
+# Load the true data/true measured performance from the Data folder 
 def getTrueData(system):
     sys_path = System_CSV/system/f"measurements_{system}.csv"
     if not sys_path.exists():
@@ -49,6 +51,7 @@ def feature_names(true_data):
     feats = [f for f in true_data.columns if f != "Performance"]
     return feats
 
+# Split the true data into a training set (X_S, Y_S) and an evaluation set (X_E, Y_E), based on our measurements
 def split(sample_data, true_data):
     feat_names = feature_names(true_data=true_data)
     
@@ -64,9 +67,3 @@ def split(sample_data, true_data):
     Y_E = true_data.loc[~split_row, "Performance"].to_numpy()
 
     return X_S, Y_S, X_E, Y_E
-
-#if __name__ == "__main__":
-    gt = getTrueData("VP9")
-    s = getSample("random", "VP9", 3)
-    X_S, Y_S, X_E, Y_E = split(s, gt)
-    print(len(X_S), len(X_E), len(gt))

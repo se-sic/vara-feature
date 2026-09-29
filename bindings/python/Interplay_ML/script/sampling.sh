@@ -7,12 +7,13 @@
 #SBATCH --partition=anywhere
 #SBATCH --mail-user=mani00001@stud.uni-saarland.de
 #SBATCH --mail-type=END,FAIL
-#SBATCH --array=0-29
+#SBATCH --array=0-149
 
 set -e
-cd /scratch/mani00001/vara-feature-1
+REPO=$(cd "$SLURM_SUBMIT_DIR/../../../.." && pwd)
+cd "$REPO"
 source .venv/bin/activate
-export PYTHONPATH="/scratch/mani00001/vara-feature-1/build/bindings/python/vara-feature:$PYTHONPATH"
+export PYTHONPATH="$REPO/build/bindings/python/vara-feature:$PYTHONPATH"
 
 SYSTEMS=(7z BerkeleyDBC Dune Hippacc Irzip JavaGC LLVM Polly VP9 x264)
 TS=(1 2 3)

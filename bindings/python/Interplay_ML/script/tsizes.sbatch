@@ -16,4 +16,4 @@ IDX=$SLURM_ARRAY_TASK_ID
 SYS=${SYSTEMS[$((IDX/3))]}
 T=${TS[$((IDX%3))]}
 
-srun bash /scratch/mani00001/vara-feature-1/bindings/python/Interplay_ML/script/run_tsizes.sh "$SYS" "$T"
+srun bash "$SLURM_SUBMIT_DIR/run_tsizes.sh" "$SYS" "$T"

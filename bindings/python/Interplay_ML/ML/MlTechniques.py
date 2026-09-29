@@ -1,5 +1,3 @@
-import pandas as pd
-import numpy as np
 from sklearn.feature_selection import VarianceThreshold
 from sklearn.tree import DecisionTreeRegressor
 from sklearn.neighbors import KNeighborsRegressor
@@ -14,6 +12,8 @@ from sklearn.model_selection import KFold
 
 RAND = 0
 
+# Returns the ML techniques listed below, alongside their hyperparameter grids. To approximate the implementation of the original interplay paper, we implement MR as
+# lasso regression over pairwise feature interactions
 def ml_models():
     return {
         "CART": (DecisionTreeRegressor(random_state=RAND), {

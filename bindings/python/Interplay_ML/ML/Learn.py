@@ -12,6 +12,7 @@ from ..Sampling.Config import GridPaths, TSize, Proportions, Runs, Systems, Resu
 from .MlTechniques import ml_models
 from .GetData import getSample, getTrueData, split
 
+# Train one technique on a sample (X_S, Y_S), return ist MRE on the evaluation set (X_E, Y_E). Applies the cap for large system (JavaGC, VP9) for kNN, KRR and SVR
 def fit(X_S, Y_S, X_E, Y_E, technique, estimator, params, system):
     t_start: float = time.time()
     cap = set_cap(system)
@@ -37,6 +38,7 @@ def fit(X_S, Y_S, X_E, Y_E, technique, estimator, params, system):
         "learn_time": round(time.time() - t_start, 2)
     }
 
+# Fit all techniques on the sample of one run r. All techniques share the same sample
 def run_one_seed(r, rq, system, strategy, val, size_type, true_data, hyper_params, techniques):
     rows = []
     for ml_tech, (est, _) in techniques.items():
@@ -55,6 +57,7 @@ def run_one_seed(r, rq, system, strategy, val, size_type, true_data, hyper_param
     print(f"{system} {size_type} with {val} done", flush=True)
     return rows
 
+# Fit all techniques for one (rq, system, strategy) combination over all runs and sample sizes
 def run(rq, system, strategy, out_path, only_prop=None):
     hyper_params = json.load(open(GridPaths))
     techniques = ml_models()
@@ -81,11 +84,12 @@ def run(rq, system, strategy, out_path, only_prop=None):
 def getSize(rq):
     if rq == 1:
         for t in TSize:
-            yield f"T", t
+            yield "T", t
     else:
         for p in Proportions:
-            yield f"Prop", p
+            yield "Prop", p
 
+# Concatenate the er-proportion RQ2 partial results into one file per sysem
 def merge_fittings():
     partials = os.path.join(str(Results), "partials")
     for sys in Systems:
