@@ -1,4 +1,5 @@
-#
+# Median prediction error and variance across the ten subject systems and sampling strategies per learning technique at all t-sizes. 
+# Techniques are distinguished by colour and marker style.
 
 from pathlib import Path
 from ....Sampling.Config import PyStrat, Techniques

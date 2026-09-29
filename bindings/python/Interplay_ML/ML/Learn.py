@@ -57,7 +57,7 @@ def run_one_seed(r, rq, system, strategy, val, size_type, true_data, hyper_param
     print(f"{system} {size_type} with {val} done", flush=True)
     return rows
 
-# Fit all techniques for one (rq, system, strategy) combination over all runs and sample sizes
+# Fit all techniques for one (rq, system, strategy) combination over all runs and sample sizes.
 def run(rq, system, strategy, out_path, only_prop=None):
     hyper_params = json.load(open(GridPaths))
     techniques = ml_models()
@@ -89,7 +89,7 @@ def getSize(rq):
         for p in Proportions:
             yield "Prop", p
 
-# Concatenate the er-proportion RQ2 partial results into one file per sysem
+# Concatenate the per-proportion RQ2 partial results into one file per sysem
 def merge_fittings():
     partials = os.path.join(str(Results), "partials")
     for sys in Systems:

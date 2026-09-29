@@ -1,4 +1,5 @@
-#
+# Spearman's rho between proportion and prediction error or variance per system and technique. A negative rho indicates 
+# that the metric decreases as the proportion grows
 
 from pathlib import Path
 from ....Sampling.Config import PyStrat, Techniques, Systems

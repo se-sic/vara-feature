@@ -1,4 +1,8 @@
-#
+# Number of subject systems whose prediction error or variance decreases significantly at each proportion transition, per learning technique. 
+# Prediction Error: Annotations in each cell show the number of significant systems out of the analysed ones and the median prediction error 
+#                   decrease (Delta)) for that transition.
+# Variability: Annotations in each cell show the number of significant systems out of the analysed ones and the median ratio across subject systems between 
+#              the variance at the larger and at the smaller proportion.
 
 from pathlib import Path
 from ....Sampling.Config import PyStrat, Techniques, Systems

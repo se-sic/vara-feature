@@ -16,6 +16,7 @@ PROP_LABELLED_PAIRS = [f"{prop_to_str(p1)}->{prop_to_str(p2)}" for p1, p2 in PRO
 def spearman_rho(x, y):
     return stats.spearmanr(x, y).statistic # type:ignore
 
+# Spearman's rho between proportion and metric, corrected by Bejamini Hochberg - states the trend of metric (rising, falling) with changing proportion
 def spearman(df, value_cols):
     rows = []
     for (sys, tech), g in df.groupby(["system", "technique"]):
@@ -44,6 +45,7 @@ def spearman(df, value_cols):
     
     return rho_df.sort_values(["technique", "system"]).reset_index(drop=True)
 
+# Summarise calculated rho value per technique and run one-sided Wilcoxon - checks if median rho is significantly less than 0
 def summarize_tech(df):
     rows = []
     for tech, g in df.groupby("technique"):
@@ -68,7 +70,7 @@ def summarize_tech(df):
         })
 
     return pd.DataFrame(rows).sort_values("median_rho").reset_index(drop=True)
-    
+  
 def run_spearman():
     for metric, file in [("mre", "rq2_mre.csv"), ("var", "rq2_var.csv")]:
         metric_res = pd.read_csv(OUT_PATH / file)
@@ -103,6 +105,7 @@ def getRQ2Files():
         frames.append(pd.read_csv(file))
     return pd.concat(frames, ignore_index=True)
 
+# Pairwise one-sided Wilcoxon test per proportion pair paired by seed - checks if median of larger proportion is significantly less than median of smaller proportion
 def pairwise_wilcoxon_test(df):
     wide_rq2 = (df.pivot_table(index=["system", "technique", "seed"],
                                columns="size_type", values="mre", aggfunc="first").reset_index())
@@ -143,6 +146,8 @@ def pairwise_wilcoxon_test(df):
         
     return new_df.sort_values(["technique", "label", "system"]).reset_index(drop=True)
 
+# Brown-Forsythe test per proportion pair: One sided t-test for the deviation from each proportion's median - checks if the variance of the large proportion is
+# significantly less than the variance of the small proportion
 def pairwise_var_bf_test(df):
     wide_rq2 = (df.pivot_table(index=["system", "technique", "seed"],
                                columns="size_type", values="mre", aggfunc="first").reset_index())
@@ -182,7 +187,7 @@ def pairwise_var_bf_test(df):
                             on=["system", "technique", "label"], how="left")
         
     return new_df.sort_values(["technique", "label", "system"]).reset_index(drop=True)
-    
+   
 def summarize_pair_tech(df):
     label_order = {label: idx for idx, label in enumerate(PROP_LABELLED_PAIRS)}
     rows = []

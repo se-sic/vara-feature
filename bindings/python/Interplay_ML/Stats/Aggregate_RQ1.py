@@ -5,6 +5,7 @@ from ..ML.MlTechniques import ml_models
 
 OUT_PATH = Path("bindings/python/Interplay_ML/Stats/Out")
 
+# Load all RQ1 files frpm the fitting procedure and verify that each column is present 
 def getResFiles():
     frames = []
     for sys in Systems:
@@ -19,13 +20,15 @@ def getResFiles():
             frames.append(df)
     return pd.concat(frames, ignore_index=True)
 
+# Aggregate the per-run MREs to the mean MREr over all runs and do the same for the variance. This is done per (system, strategy, technique, t) combination.
+# For deterministic strategies the variance is set to 0 by construction
 def mean_mre(df):
     for(sys, strat), g in df.groupby(["system", "strategy"]):
         if not strat in {"twise", "sbs"}:
             if len(g) != 1800:
                 raise Exception(f"{sys}/{strat}: {len(g)} rows, expected 1800")
         elif len(g) != 18:
-            raise Exception(f"{sys}/{strat}: {len(g)} rows, expected 1800")
+            raise Exception(f"{sys}/{strat}: {len(g)} rows, expected 18")
         if g["mre"].isna().any():
             raise Exception(f"{sys}/{strat}: NaN in mre")
     
@@ -41,6 +44,8 @@ def mean_mre(df):
     
     return mre_hat, var
 
+# Transform the long format of the MRE and Var files to the wide format fo the statitsical tests and plots. The pairing is done by system and stratgey. 
+# For each T a separate file is created. Deterministic strategies are excluded from the variance.
 def summarize_rows(df, value_col, size_val, det_val):
     size_df = df[df["size_type"] == size_val].copy()
     if not det_val:
@@ -52,6 +57,7 @@ def summarize_rows(df, value_col, size_val, det_val):
 
     return wide_df.reindex(index=Systems, columns=cols)
 
+# Write the wide-format files to the Stats/Out folder
 def run():
     OUT_PATH.mkdir(parents=True, exist_ok=True)
     df = getResFiles()

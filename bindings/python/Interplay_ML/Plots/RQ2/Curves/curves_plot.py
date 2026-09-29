@@ -1,4 +1,5 @@
-#
+# Evolution of prediction error and variance, on a log scale across proportions of the valid configuration space for each subject system. 
+# Each block shows one learning technique and each colour and marker encodes one subject system.
 
 from pathlib import Path
 from ....Sampling.Config import PyStrat, Techniques, Systems

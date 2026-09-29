@@ -3,6 +3,7 @@ import glob
 import os 
 from bindings.python.Interplay_ML.Sampling.Config import Results, Systems
 
+# OLD FILE, NOT IN USE
 partials = os.path.join(Results, "partials")
 for sys in Systems:
     pars = sorted(glob.glob(os.path.join(partials, f"rq_2_{sys}_random_*.csv")))

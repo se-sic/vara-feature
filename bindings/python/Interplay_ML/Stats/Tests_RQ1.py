@@ -9,8 +9,9 @@ from ..Sampling.Config import TSize
 
 OUT_PATH = Path("bindings/python/Interplay_ML/Stats/Out")
 
+# Friedman test over all combinations-determines whether two combinations differ from one another
+# Returns the Iman-Davenport F statistic and Kendall's W
 def friedman(res_csv):
-    #determines whether at least two combinations differ from one another - but does not tell which ones
     num_rows, num_col = res_csv.shape
     stat_chi2, p = stats.friedmanchisquare(*[res_csv[col].to_numpy() for col in res_csv.columns])
     w_kendall = stat_chi2/(num_rows * (num_col-1))
@@ -23,8 +24,9 @@ def friedman(res_csv):
     return {"chi2": stat_chi2, "chi2_p": p, "un_rows": num_rows, "un_cols": num_col, "w_kendall": w_kendall, 
             "f_imandav": f_stats, "p_imandav": new_p_f, "df1": df1, "df2": df2}
 
+# Pairwise two-sided Wilcoxon signed-rank test between all combinations-determines which pairs are signficiantly different
+# p-vales are corrected using Benjamini-Hochberg (Holm has been omitted due to being too conservative)
 def wilcoxon_holm_bh(df):
-    #determines which pairs are significantly different - but doe snot tell you which one is better
     groups = [df[col].to_numpy() for col in df.columns]
     wilcoxon_matrix = sp.posthoc_wilcoxon(groups, p_adjust=None)
     wilcoxon_matrix.index = df.columns
@@ -53,6 +55,7 @@ def wilcoxon_holm_bh(df):
     
     return new_df.sort_values("p_bh").reset_index(drop=True)
 
+# Calculation of mean and standard deviation of previously computed ranks
 def mean_ranking(df):
     ranks = df.rank(axis=1, method="average", ascending=True)
     new_df = pd.DataFrame({
@@ -61,6 +64,7 @@ def mean_ranking(df):
     })
     return new_df.sort_values("mean_ranks")
 
+# Run Friedman per t and posthoc-Wilcoxon if Iman-Davenport statistic is significant
 def run_metric(metric, out):
     rows = []
     for s_type in TSize:

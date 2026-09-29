@@ -1,3 +1,9 @@
+# Pairwise combination comparison of learning techniques by median prediction error and variance across the subject systems per sampling strategy. 
+# Off-diagonal blocks correspond to a pair of learning techniques (row, column), encoding the row-minus-column difference per shared sampling 
+# strategy on a blue-to-red scale. 
+# Diagonal blocks show absolute values in greyscale. 
+# Yellow-bordered blocks mark significant pairs in at least two thirds of the strategies.
+
 from pathlib import Path
 from ....Sampling.Config import PyStrat, Techniques
 from matplotlib.colors import LinearSegmentedColormap, FuncNorm

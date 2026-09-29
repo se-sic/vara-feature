@@ -1,9 +1,4 @@
-# Kendall's W determines the effect size of how much teh subjects systems agree on one combination between sampling strategy and machine learning 
-# technique w.r.t. Accuaracy (MRE) and Stability (VAR). Cohen's Thresholds are used to classify the results of the statitsical value.
-# There are three classes in total, each indicating teh gravity of the effect, i.e. degree of how much all subject systems agree on one good/bad combination.
-# The result show that a combination effect is undeniable and at that, that there is a conses on one bad and good combinations. This consens is
-# strengthened with rising sample size.
-# This way W tells us if we can be confident in that ranking
+# Kendall's coefficient of concordance W across subject systems for prediction error and variance at each t sample size.
 
 from pathlib import Path 
 from matplotlib.ticker import MultipleLocator
@@ -14,7 +9,6 @@ INPUT_PATH = Path("bindings/python/Interplay_ML/Stats/Out/rq1_stats_res.csv")
 PLOT_PATH = Path("bindings/python/Interplay_ML/Plots/RQ1")
 
 SAMPLE_SIZES = ["T1", "T2", "T3"]
-#KENDALL_W_THRESHOLD = [(0.10, "very weak"), (0.30, "weak"), (0.5, "moderate"), (0.7, "strong"), (0.9, "unusually strong")]
 
 def getRQ1Res():
     df = pd.read_csv(INPUT_PATH)
@@ -42,11 +36,6 @@ def plot_kendall(df, Out):
         axes.plot(x, y, marker=marker, color=color, label=label, linewidth=2, markersize=8, zorder=3)
         for x_i, y_i in zip(x, y):
             axes.annotate(f"{y_i:.2f}", (x_i, y_i), textcoords="offset points", xytext=(0,y_off), ha="center", fontsize=11, color=color, zorder=4)
-    
-    #y_axis = axes.get_yaxis_transform()
-    #for bench, name in KENDALL_W_THRESHOLD:
-        #axes.axhline(bench, color="gray", linewidth=0.5, alpha=0.6, zorder=1, linestyle="--")
-        #axes.text(0.01, bench - 0.02, name, fontsize=10, color="gray", ha="left", alpha=0.9, transform=y_axis)
 
     axes.set_xticks(x)
     axes.set_xticklabels([f"$t= {i+1}$" for i in x])

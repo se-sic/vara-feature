@@ -1,5 +1,4 @@
-# Whilst Kendall's W communicates a consesus on a specific combination of sampling strategy and machien learning technique, teh mean rank
-# displays which combinations are considered in that considered ranking
+# Mean rank across the ten subject systems of each combination of sampling strategy and learning technique for prediction error at each t sample size. 
 
 from pathlib import Path
 from ....Sampling.Config import PyStrat, Techniques
@@ -22,11 +21,6 @@ def getRQ1Ranks(metric, t):
     ranks_df["comb"] = wide_df.rank(axis=1).mean(axis=0).sort_values().index.tolist()
     ranks_df[["strategy", "technique"]] = ranks_df["comb"].str.split("_", n=1, expand=True)
     return ranks_df.pivot(index="strategy", columns="technique", values="mean_ranks")
-    #df = pd.read_csv(input, index_col=0)
-    #df.index.name = "comb"
-    #df = df.reset_index()
-    #df[["strategy", "technique"]] = df["comb"].str.split("_", n=1, expand=True)
-    #return df.pivot(index="strategy", columns="technique", values="mean_ranks")
 
 def plot_ranks(metric, strats, out):
     plot.rcParams.update({
