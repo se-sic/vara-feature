@@ -145,7 +145,7 @@ include("vara_feature_macros")
 
 # Include external dependencies
 if(NOT VARA_FEATURE_IN_TREE)
-  set(MIN_LLVM_REQUIRED 14)
+  set(MIN_LLVM_REQUIRED 16)
 
   # Only search for LLVM if we build out of tree
   if(DEFINED LLVM_REQUESTED_VERSION)
