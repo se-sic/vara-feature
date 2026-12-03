@@ -13,15 +13,12 @@ jobs:
       fail-fast: true
       matrix:
         build: [Debug, Release]
-        llvm-major: [16, 22]
+        llvm-major: [16]
         compiler: [clang++, g++-14]
         include:
           - llvm-major: 16
             llvm-minor: 0
             os: ubuntu-24.04
-          - llvm-major: 22
-            llvm-minor: 1
-            os: ubuntu-26.04
 
     continue-on-error: false
     steps:

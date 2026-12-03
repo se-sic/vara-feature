@@ -7,7 +7,7 @@ on:
 jobs:
   deploy-docs:
     name: Deploy Documentation
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -24,13 +24,13 @@ jobs:
       - name: Install Strategy Dependencies
         shell: bash
         run: |
-          sudo apt-get -y install --no-install-recommends clang-22 llvm-22-dev
+          sudo apt-get -y install --no-install-recommends clang-16 llvm-16-dev
 
       - name: Build docs
         env:
           BUILD_TYPE: Release
-          LLVM_VERSION: 22.1
-          CXX: clang++-22
+          LLVM_VERSION: 16.0
+          CXX: clang++-16
         shell: bash
         run: |
           mkdir build
