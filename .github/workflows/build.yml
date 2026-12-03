@@ -17,8 +17,10 @@ jobs:
         compiler: [clang++, g++-14]
         include:
           - llvm-major: 16
+            llvm-minor: 0
             os: ubuntu-24.04
           - llvm-major: 22
+            llvm-minor: 1
             os: ubuntu-26.04
 
     continue-on-error: false
@@ -52,7 +54,7 @@ jobs:
       - name: Build ${{ matrix.build }} with LLVM ${{ matrix.llvm-major }}
         env:
           BUILD_TYPE: ${{ matrix.build }}
-          LLVM_VERSION: ${{ matrix.llvm-major }}
+          LLVM_VERSION: ${{ matrix.llvm-major }}.${{ matrix.llvm-minor }}
           CXX: ${{ matrix.compiler == 'clang++' && format('clang++-{0}', matrix.llvm-major) || matrix.compiler }}
         shell: bash
         run: |
@@ -102,7 +104,7 @@ jobs:
       - name: Build Python Bindings
         env:
           BUILD_TYPE: ${{ matrix.build }}
-          LLVM_VERSION: ${{ matrix.llvm-major }}
+          LLVM_VERSION: ${{ matrix.llvm-major }}.${{ matrix.llvm-minor }}
           CXX: ${{ matrix.compiler == 'clang++' && format('clang++-{0}', matrix.llvm-major) || matrix.compiler }}
         shell: bash
         run: |

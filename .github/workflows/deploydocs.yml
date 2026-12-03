@@ -29,7 +29,7 @@ jobs:
       - name: Build docs
         env:
           BUILD_TYPE: Release
-          LLVM_VERSION: 22
+          LLVM_VERSION: 22.1
           CXX: clang++-22
         shell: bash
         run: |
