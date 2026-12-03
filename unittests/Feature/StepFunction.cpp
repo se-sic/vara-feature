@@ -42,6 +42,10 @@ TYPED_TEST(StepFunctionTest, addition) {
 }
 
 TYPED_TEST(StepFunctionTest, multiplication) {
+  if constexpr (std::is_unsigned_v<TypeParam>) {
+    GTEST_SKIP() << "Multiplying by a negative factor is invalid for unsigned "
+                    "types.";
+  }
   auto S = StepFunction(StepFunction::StepOperation::MULTIPLICATION, -13.37);
   TestFixture::checkStepFunction(1, &S, [](TypeParam X) { return X * -13.37; });
 }
