@@ -107,7 +107,7 @@ FeatureModelXmlParser::parseConfigurationOption(xmlNode *Node,
         for (xmlNode *Child = Head->children; Child; Child = Child->next) {
           if (Child->type == XML_ELEMENT_NODE) {
             if (!xmlStrcmp(Child->name, XmlConstants::OPTIONS)) {
-              UniqueXmlChar CCnt(xmlNodeGetContent(Child), xmlFree);
+              const UniqueXmlChar CCnt(xmlNodeGetContent(Child), xmlFree);
               ConstraintBuilder CB;
               CB.feature(Name).excludes().feature(
                   trim(reinterpret_cast<char *>(CCnt.get())));
@@ -121,7 +121,7 @@ FeatureModelXmlParser::parseConfigurationOption(xmlNode *Node,
         for (xmlNode *Child = Head->children; Child; Child = Child->next) {
           if (Child->type == XML_ELEMENT_NODE) {
             if (!xmlStrcmp(Child->name, XmlConstants::OPTIONS)) {
-              UniqueXmlChar CCnt(xmlNodeGetContent(Child), xmlFree);
+              const UniqueXmlChar CCnt(xmlNodeGetContent(Child), xmlFree);
               ConstraintBuilder CB;
               CB.feature(Name).implies().feature(
                   trim(reinterpret_cast<char *>(CCnt.get())));
@@ -187,7 +187,7 @@ FeatureModelXmlParser::createFeatureSourceRange(xmlNode *Node) {
   std::optional<FeatureSourceRange::FeatureMemberOffset> MemberOffset;
   std::optional<FeatureSourceRange::FeatureRevisionRange> RevisionRange;
 
-  std::unique_ptr<xmlChar, void (*)(void *)> Tmp(
+  const std::unique_ptr<xmlChar, void (*)(void *)> Tmp(
       xmlGetProp(Node, XmlConstants::CATEGORY), xmlFree);
   if (Tmp) {
     if (xmlStrcmp(Tmp.get(), XmlConstants::NECESSARY) == 0) {
@@ -242,7 +242,7 @@ Result<FTErrorCode> FeatureModelXmlParser::parseConstraints(xmlNode *Node) {
   for (xmlNode *H = Node->children; H; H = H->next) {
     if (H->type == XML_ELEMENT_NODE) {
       if (!xmlStrcmp(H->name, XmlConstants::CONSTRAINT)) {
-        UniqueXmlChar Cnt(xmlNodeGetContent(H), xmlFree);
+        const UniqueXmlChar Cnt(xmlNodeGetContent(H), xmlFree);
         if (auto Constraint =
                 ConstraintParser(
                     std::string(reinterpret_cast<char *>(Cnt.get())),
@@ -266,14 +266,14 @@ FeatureModelXmlParser::parseConstraints<FeatureModel::MixedConstraint>(
   for (xmlNode *H = Node->children; H; H = H->next) {
     if (H->type == XML_ELEMENT_NODE) {
       if (!xmlStrcmp(H->name, XmlConstants::CONSTRAINT)) {
-        UniqueXmlChar Cnt(xmlNodeGetContent(H), xmlFree);
+        const UniqueXmlChar Cnt(xmlNodeGetContent(H), xmlFree);
         if (auto Constraint =
                 ConstraintParser(
                     std::string(reinterpret_cast<char *>(Cnt.get())),
                     Node->line)
                     .buildConstraint()) {
-          UniqueXmlChar R(xmlGetProp(H, XmlConstants::REQ), xmlFree);
-          UniqueXmlChar E(xmlGetProp(H, XmlConstants::EXPRKIND), xmlFree);
+          const UniqueXmlChar R(xmlGetProp(H, XmlConstants::REQ), xmlFree);
+          const UniqueXmlChar E(xmlGetProp(H, XmlConstants::EXPRKIND), xmlFree);
 
           FMB.addConstraint(std::make_unique<FeatureModel::MixedConstraint>(
               std::move(Constraint),
@@ -294,16 +294,16 @@ FeatureModelXmlParser::parseConstraints<FeatureModel::MixedConstraint>(
 
 Result<FTErrorCode> FeatureModelXmlParser::parseVm(xmlNode *Node) {
   {
-    UniqueXmlChar Cnt(xmlGetProp(Node, XmlConstants::NAME), xmlFree);
+    const UniqueXmlChar Cnt(xmlGetProp(Node, XmlConstants::NAME), xmlFree);
     FMB.setVmName(trim(reinterpret_cast<char *>(Cnt.get())));
   }
   {
-    UniqueXmlChar Cnt(xmlGetProp(Node, XmlConstants::ROOT), xmlFree);
+    const UniqueXmlChar Cnt(xmlGetProp(Node, XmlConstants::ROOT), xmlFree);
     FMB.setPath(Cnt ? fs::path(trim(reinterpret_cast<char *>(Cnt.get())))
                     : fs::current_path());
   }
   {
-    std::unique_ptr<xmlChar, void (*)(void *)> Cnt(
+    const std::unique_ptr<xmlChar, void (*)(void *)> Cnt(
         xmlGetProp(Node, XmlConstants::COMMIT), xmlFree);
     FMB.setCommit(Cnt ? trim(reinterpret_cast<char *>(Cnt.get())) : "");
   }
@@ -341,7 +341,7 @@ FeatureModelXmlParser::createFeatureRevisionRange(xmlNode *Node) {
   std::string Removed;
   for (xmlNode *Head = Node->children; Head; Head = Head->next) {
     if (Head->type == XML_ELEMENT_NODE) {
-      std::string Cnt{trim(reinterpret_cast<char *>(
+      const std::string Cnt{trim(reinterpret_cast<char *>(
           UniqueXmlChar(xmlNodeGetContent(Head), xmlFree).get()))};
       if (!xmlStrcmp(Head->name, XmlConstants::INTRODUCED)) {
         Introduced = Cnt;
@@ -400,9 +400,9 @@ FeatureModelXmlParser::detectXMLAlternatives(FeatureModel &FM) {
   for (auto *F : FMConstRef) {
     auto Children = F->getChildren<Feature>();
     if (Children.size() > 1 &&
-        std::all_of(Children.begin(), Children.end(), [Children](auto *F) {
+        llvm::all_of(Children, [Children](auto *F) {
           return !F->isOptional() &&
-                 std::all_of(Children.begin(), Children.end(), [F](auto *C) {
+                 llvm::all_of(Children, [F](auto *C) {
                    return F == C ||
                           (detectExclude(F, C) && detectExclude(C, F));
                  });
@@ -475,7 +475,7 @@ Result<FTErrorCode> FeatureModelXmlParser::verifyFeatureModel() {
 //===----------------------------------------------------------------------===//
 
 std::unique_ptr<FeatureModel> FeatureModelSxfmParser::buildFeatureModel() {
-  UniqueXmlDoc Doc = parseDoc();
+  const UniqueXmlDoc Doc = parseDoc();
   if (!Doc || !parseVm(xmlDocGetRootElement(Doc.get()))) {
     return nullptr;
   }
@@ -528,7 +528,7 @@ FeatureModelSxfmParser::UniqueXmlDoc FeatureModelSxfmParser::parseDoc() {
 bool FeatureModelSxfmParser::parseVm(xmlNode *Node) {
   // Parse the name first.
   {
-    UniqueXmlChar Cnt(xmlGetProp(Node, XmlConstants::NAME), xmlFree);
+    const UniqueXmlChar Cnt(xmlGetProp(Node, XmlConstants::NAME), xmlFree);
     FMB.setVmName(std::string(reinterpret_cast<char *>(Cnt.get())));
   }
   // After the feature model tag, some metadata is provided.
@@ -540,7 +540,8 @@ bool FeatureModelSxfmParser::parseVm(xmlNode *Node) {
         // Check whether a custom indentation is defined in the feature tree and
         // set it accordingly
         {
-          UniqueXmlChar Cnt(xmlGetProp(H, SxfmConstants::INDENTATION), xmlFree);
+          const UniqueXmlChar Cnt(xmlGetProp(H, SxfmConstants::INDENTATION),
+                                  xmlFree);
           if (Cnt) {
             Indentation = reinterpret_cast<char *>(Cnt.get());
           }
@@ -594,7 +595,7 @@ bool FeatureModelSxfmParser::parseFeatureTree(xmlNode *FeatureTree) {
       Opt = false;
       IsRoot = false;
 
-      if (To.empty() || std::all_of(To.begin(), To.end(), isspace)) {
+      if (To.empty() || std::ranges::all_of(To, isspace)) {
         continue;
       }
 
@@ -606,12 +607,12 @@ bool FeatureModelSxfmParser::parseFeatureTree(xmlNode *FeatureTree) {
         return false;
       }
 
-      llvm::StringRef ToStringRef(To);
-      llvm::StringRef IndentationString =
+      const llvm::StringRef ToStringRef(To);
+      const llvm::StringRef IndentationString =
           ToStringRef.substr(0, ToStringRef.find(':'));
-      int CurrentIndentationLevel =
+      const int CurrentIndentationLevel =
           checkedNarrowingSignConversion(IndentationString.count(Indentation));
-      int Diff = CurrentIndentationLevel - LastIndentationLevel;
+      const int Diff = CurrentIndentationLevel - LastIndentationLevel;
 
       // Remember the root indentation for later checks
       if (LastIndentationLevel == -1) {
@@ -628,7 +629,7 @@ bool FeatureModelSxfmParser::parseFeatureTree(xmlNode *FeatureTree) {
       // The first character has to be a colon followed by the type of
       // the feature (m for mandatory, o for optional, a for alternative)
       std::string::size_type Pos =
-          CurrentIndentationLevel * Indentation.length() + 2;
+          (CurrentIndentationLevel * Indentation.length()) + 2;
       std::optional<std::tuple<int, int>> Cardinalities;
 
       switch (To.at(Pos - 1)) {
@@ -691,7 +692,7 @@ bool FeatureModelSxfmParser::parseFeatureTree(xmlNode *FeatureTree) {
       }
 
       // Search for identifier
-      std::regex Regex(R"(\([a-zA-Z\d_]*\))");
+      const std::regex Regex(R"(\([a-zA-Z\d_]*\))");
       std::string CurrentLine = ToStringRef.str();
       for (std::sregex_iterator Match = std::sregex_iterator(
                CurrentLine.begin(), CurrentLine.end(), Regex);
@@ -781,13 +782,14 @@ bool FeatureModelSxfmParser::parseConstraints(xmlNode *Constraints) {
   // Prepare the identifiers for later replacement
   std::vector<std::string> Keys;
   Keys.reserve(IdentifierMap.size());
-  std::for_each(IdentifierMap.begin(), IdentifierMap.end(),
-                [&Keys](const auto &Entry) { Keys.push_back(Entry.first); });
-  std::sort(Keys.begin(), Keys.end(), std::greater<std::string>{});
+  std::ranges::for_each(IdentifierMap, [&Keys](const auto &Entry) {
+    Keys.push_back(Entry.first);
+  });
+  std::ranges::sort(Keys, std::greater<std::string>{});
 
   while (std::getline(Ss, To)) {
     // Ignore if a line is empty
-    if (To.empty() || std::all_of(To.begin(), To.end(), isspace)) {
+    if (To.empty() || std::ranges::all_of(To, isspace)) {
       continue;
     }
 
@@ -809,7 +811,7 @@ bool FeatureModelSxfmParser::parseConstraints(xmlNode *Constraints) {
     // In the following lines, we replace all identifiers by the real feature
     // name
     for (auto &Key : Keys) {
-      std::string Value = IdentifierMap[Key];
+      const std::string Value = IdentifierMap[Key];
       if (Value == Key) {
         continue;
       }
@@ -854,8 +856,8 @@ std::optional<std::tuple<int, int>> FeatureModelSxfmParser::extractCardinality(
     llvm::errs() << "No cardinality given in or group!\n";
     return {};
   }
-  llvm::StringRef CardinalityString(StringToExtractFrom);
-  size_t CommaPos = CardinalityString.find(',', Pos + 1);
+  const llvm::StringRef CardinalityString(StringToExtractFrom);
+  const size_t CommaPos = CardinalityString.find(',', Pos + 1);
   MinCardinality = parseCardinality(
       CardinalityString.substr(Pos + 1, CommaPos - Pos - 1).str());
   Pos = CommaPos;

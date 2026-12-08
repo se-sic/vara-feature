@@ -8,16 +8,16 @@ namespace vara::solver {
 TEST(Solver, Z3BasicTest) {
   z3::context C;
 
-  z3::expr A = C.bool_const("A");
-  z3::expr B = C.bool_const("B");
-  z3::expr Expression = A && B;
+  const z3::expr A = C.bool_const("A");
+  const z3::expr B = C.bool_const("B");
+  const z3::expr Expression = A && B;
 
   z3::solver S(C);
 
   S.add(Expression);
   EXPECT_EQ(S.check(), z3::check_result::sat);
 
-  z3::expr InvalidatingExpression = !A;
+  const z3::expr InvalidatingExpression = !A;
   S.add(InvalidatingExpression);
   EXPECT_EQ(S.check(), z3::check_result::unsat);
 }
@@ -25,19 +25,19 @@ TEST(Solver, Z3BasicTest) {
 TEST(Solver, RetrieveSatisfyingModel) {
   z3::context Con;
 
-  z3::expr A = Con.bool_const("A");
-  z3::expr B = Con.bool_const("B");
-  z3::expr C = Con.bool_const("C");
-  z3::expr D = Con.bool_const("D");
+  const z3::expr A = Con.bool_const("A");
+  const z3::expr B = Con.bool_const("B");
+  const z3::expr C = Con.bool_const("C");
+  const z3::expr D = Con.bool_const("D");
 
-  z3::expr Expression = A && B && !C && D;
+  const z3::expr Expression = A && B && !C && D;
 
   z3::solver S(Con);
 
   S.add(Expression);
   EXPECT_EQ(S.check(), z3::check_result::sat);
 
-  z3::model M = S.get_model();
+  const z3::model M = S.get_model();
 
   // Retrieve the model by using the declaration function of each expression
   EXPECT_TRUE(M.get_const_interp(A.decl()));
@@ -57,15 +57,15 @@ TEST(Solver, RetrieveAllSatisfyingModels) {
   z3::expr_vector Variables(Con);
   Variables.push_back(Con.bool_const("A"));
   Variables.push_back(Con.bool_const("B"));
-  z3::expr A = Variables[0];
-  z3::expr B = Variables[1];
+  const z3::expr A = Variables[0];
+  const z3::expr B = Variables[1];
   z3::solver S(Con);
 
   S.add(A);
 
   unsigned Counter = 0;
   while (S.check() == z3::sat) {
-    z3::model Model = S.get_model();
+    const z3::model Model = S.get_model();
     z3::expr Tmp = Con.bool_val(false);
     for (auto &&Variable : Variables) {
       if (Model.get_const_interp(Variable.decl())) {
@@ -88,9 +88,9 @@ TEST(Solver, EquationSystem) {
   Variables.push_back(Con.int_const("X"));
   Variables.push_back(Con.int_const("Y"));
   Variables.push_back(Con.int_const("Z"));
-  z3::expr X = Variables[0];
-  z3::expr Y = Variables[1];
-  z3::expr Z = Variables[2];
+  const z3::expr X = Variables[0];
+  const z3::expr Y = Variables[1];
+  const z3::expr Z = Variables[2];
 
   z3::solver S(Con);
 
@@ -106,7 +106,7 @@ TEST(Solver, EquationSystem) {
 
   unsigned Counter = 0;
   while (S.check() == z3::sat) {
-    z3::model Model = S.get_model();
+    const z3::model Model = S.get_model();
     z3::expr Tmp = Con.bool_val(false);
     for (auto &&Variable : Variables) {
       Tmp = Tmp || (Variable != Model.eval(Variable));

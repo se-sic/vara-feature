@@ -14,6 +14,7 @@
 #include "llvm/IR/Value.h"
 #include "llvm/Support/raw_ostream.h"
 
+#include <algorithm>
 #include <set>
 #include <stack>
 #include <utility>
@@ -47,7 +48,7 @@ public:
   Feature &operator=(Feature &&) = delete;
   ~Feature() override = default;
 
-  [[nodiscard]] inline std::size_t hash() const {
+  [[nodiscard]] std::size_t hash() const {
     return std::hash<std::string>{}(getName().lower());
   }
 
@@ -99,12 +100,12 @@ public:
 
   std::vector<FeatureSourceRange>::iterator
   removeLocation(const FeatureSourceRange &Fsr) {
-    return Locations.erase(std::find(Locations.begin(), Locations.end(), Fsr));
+    return Locations.erase(std::ranges::find(Locations, Fsr));
   }
 
   bool updateLocation(const FeatureSourceRange &OldFsr,
                       FeatureSourceRange NewFsr) {
-    auto Loc = std::find(Locations.begin(), Locations.end(), OldFsr);
+    auto Loc = std::ranges::find(Locations, OldFsr);
     if (Loc != Locations.end()) {
       *Loc = std::move(NewFsr);
       return true;
@@ -201,15 +202,11 @@ private:
   }
 
   void removeConstraintNonPreserve(Constraint *C) {
-    Constraints.erase(std::remove(Constraints.begin(), Constraints.end(), C),
-                      Constraints.end());
+    std::erase(Constraints, C);
     if (auto *I = llvm::dyn_cast<ImpliesConstraint>(C->getRoot()); I) {
-      Implications.erase(
-          std::remove(Implications.begin(), Implications.end(), I),
-          Implications.end());
+      std::erase(Implications, I);
     } else if (auto *E = llvm::dyn_cast<ExcludesConstraint>(C->getRoot()); E) {
-      Excludes.erase(std::remove(Excludes.begin(), Excludes.end(), E),
-                     Excludes.end());
+      std::erase(Excludes, E);
     }
   }
 

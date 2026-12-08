@@ -23,8 +23,7 @@ SampleSetParser::readConfigurations(const feature::FeatureModel &Model,
     auto Config = std::make_unique<vara::feature::Configuration>();
     auto ColumnNames = Row.get_col_names();
     for (auto *F : Model.features()) {
-      if (std::find(ColumnNames.begin(), ColumnNames.end(), F->getName()) !=
-          ColumnNames.end()) {
+      if (std::ranges::find(ColumnNames, F->getName()) != ColumnNames.end()) {
         if (auto Kind = F->getKind();
             Kind == feature::Feature::FeatureKind::FK_BINARY ||
             Kind == feature::Feature::FeatureKind::FK_ROOT) {

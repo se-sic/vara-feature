@@ -18,10 +18,9 @@ std::string Feature::toString() const {
        << "\",\n  optional: " << (Opt ? "true" : "false") << ",\n  ";
   if (hasLocations()) {
     StrS << "locations: ";
-    std::for_each(Locations.begin(), Locations.end(),
-                  [&StrS](const FeatureSourceRange &Fsr) {
-                    StrS << llvm::formatv("[{0}]", Fsr.toString()).str();
-                  });
+    std::ranges::for_each(Locations, [&StrS](const FeatureSourceRange &Fsr) {
+      StrS << llvm::formatv("[{0}]", Fsr.toString()).str();
+    });
     StrS << ",\n  ";
   }
   if (getParentFeature()) {

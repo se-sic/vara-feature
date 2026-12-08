@@ -38,12 +38,11 @@ public:
 
   /// Remove feature.
   void remove(Feature *F) {
-    Features.erase(std::remove(Features.begin(), Features.end(), F),
-                   Features.end());
+    Features.erase(std::ranges::remove(Features, F).begin(), Features.end());
   }
 
   template <class FeatureIterTy>
-  void insert(llvm::iterator_range<FeatureIterTy> Iter) {
+  void insert(const llvm::iterator_range<FeatureIterTy> &Iter) {
     for (const auto &F : Iter) {
       insert(F);
     }

@@ -26,7 +26,7 @@ std::unique_ptr<Configuration> Configuration::createConfigurationFromString(
     return nullptr;
   }
   llvm::json::Value Value = ParsedConfiguration.get();
-  llvm::json::Value::Kind Kind = Value.kind();
+  const llvm::json::Value::Kind Kind = Value.kind();
   if (Kind != llvm::json::Value::Kind::Object) {
     llvm::errs() << "The provided json has to be a map from the name to the "
                     "value (as string).\n";
@@ -34,13 +34,13 @@ std::unique_ptr<Configuration> Configuration::createConfigurationFromString(
   }
   llvm::json::Object *Obj = Value.getAsObject();
   for (auto Iterator : *Obj) {
-    std::string First = Iterator.getFirst().str();
+    const std::string First = Iterator.getFirst().str();
     if (Iterator.getSecond().kind() != llvm::json::Value::Kind::String) {
       llvm::errs() << "The values of the provided json string have to be "
                       "simple strings.\n";
       return nullptr;
     }
-    std::string Second = Iterator.getSecond().getAsString()->str();
+    const std::string Second = Iterator.getSecond().getAsString()->str();
     std::unique_ptr<ConfigurationOption> Option =
         std::make_unique<ConfigurationOption>(First, Second);
     Conf->addConfigurationOption(std::move(Option));
@@ -75,7 +75,7 @@ std::string Configuration::dumpToString() {
     Obj[std::string(Iterator.first())] =
         std::string(Iterator.second->asString());
   }
-  llvm::json::Value Value(std::move(Obj));
+  const llvm::json::Value Value(std::move(Obj));
   std::string DumpedString;
   llvm::raw_string_ostream Rs(DumpedString);
   Rs << Value;

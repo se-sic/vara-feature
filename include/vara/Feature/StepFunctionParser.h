@@ -71,8 +71,7 @@ public:
     if (auto Kind = TokenList.back().getKind();
         Kind != StepFunctionToken::TokenKind::END_OF_FILE &&
         Kind != StepFunctionToken::TokenKind::ERROR) {
-      TokenList.push_back(
-          StepFunctionToken(StepFunctionToken::TokenKind::END_OF_FILE));
+      TokenList.emplace_back(StepFunctionToken::TokenKind::END_OF_FILE);
     }
 
     return TokenList;

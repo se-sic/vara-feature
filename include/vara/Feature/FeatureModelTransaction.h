@@ -37,7 +37,7 @@ class FeatureModelTransaction
           std::is_same_v<CopyMode, detail::CopyTransactionMode>,
           detail::FeatureModelCopyTransactionBase,
           detail::FeatureModelModifyTransactionBase> {
-  static inline constexpr bool IsCopyMode =
+  static constexpr bool IsCopyMode =
       std::is_same_v<CopyMode, detail::CopyTransactionMode>;
   using TransactionBaseTy =
       std::conditional_t<IsCopyMode, detail::FeatureModelCopyTransactionBase,
@@ -120,9 +120,9 @@ public:
   decltype(auto) addLocation(const detail::FeatureVariantTy &F,
                              FeatureSourceRange FSR) {
     if constexpr (IsCopyMode) {
-      return this->addLocationImpl(F, FSR);
+      return this->addLocationImpl(F, std::move(FSR));
     } else {
-      this->addLocationImpl(F, FSR);
+      this->addLocationImpl(F, std::move(FSR));
     }
   }
 
@@ -807,7 +807,7 @@ class FeatureModelCopyTransactionBase {
 protected:
   FeatureModelCopyTransactionBase(FeatureModel &FM) : FM(FM.clone()) {}
 
-  [[nodiscard]] inline Result<FTErrorCode, std::unique_ptr<FeatureModel>>
+  [[nodiscard]] Result<FTErrorCode, std::unique_ptr<FeatureModel>>
   commitImpl() {
     if (isUncommitted() && FM && ConsistencyCheck::isFeatureModelValid(*FM)) {
       return std::move(FM);
@@ -821,9 +821,7 @@ protected:
     FM.reset();
   }
 
-  [[nodiscard]] inline bool isUncommitted() const {
-    return Continue && FM != nullptr;
-  }
+  [[nodiscard]] bool isUncommitted() const { return Continue && FM != nullptr; }
 
   //===--------------------------------------------------------------------===//
   // Modifications
@@ -1001,9 +999,7 @@ protected:
     FM = nullptr;
   }
 
-  [[nodiscard]] inline bool isUncommitted() const {
-    return Continue && FM != nullptr;
-  }
+  [[nodiscard]] bool isUncommitted() const { return Continue && FM != nullptr; }
 
   //===--------------------------------------------------------------------===//
   // Modifications

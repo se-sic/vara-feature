@@ -119,15 +119,16 @@ public:
         Visited.insert(F);
         llvm::SmallVector<Feature *, 3> Children;
         for (auto *C : F->getChildren<Feature>()) {
-          Children.insert(std::upper_bound(Children.begin(), Children.end(), C,
-                                           [](Feature *A, Feature *B) {
-                                             return A->getName().lower() >
-                                                    B->getName().lower();
-                                             ;
-                                           }),
-                          C);
+          Children.insert(
+              std::ranges::upper_bound(Children, C,
+                                       [](Feature *A, Feature *B) {
+                                         return A->getName().lower() >
+                                                B->getName().lower();
+                                         ;
+                                       }),
+              C);
         }
-        std::for_each(Children.begin(), Children.end(), [this](Feature *C) {
+        std::ranges::for_each(Children, [this](Feature *C) {
           if (Visited.find(C) == Visited.end()) {
             Frontier.push(C);
           }
@@ -447,11 +448,10 @@ private:
   }
 
   void removeRelationship(Relationship *R) {
-    Relationships.erase(
-        std::find_if(Relationships.begin(), Relationships.end(),
-                     [R](const std::unique_ptr<Relationship> &UniR) {
-                       return UniR.get() == R;
-                     }));
+    Relationships.erase(std::ranges::find_if(
+        Relationships, [R](const std::unique_ptr<Relationship> &UniR) {
+          return UniR.get() == R;
+        }));
   }
 
   using relationship_iterator = typename RelationshipContainerTy::iterator;
@@ -515,7 +515,7 @@ struct GraphWriter<vara::feature::FeatureModel *> {
     } else {
       O << "digraph graph_" << static_cast<void *>(G) << " {\n";
     }
-    std::string GraphName =
+    const std::string GraphName =
         llvm::formatv("Feature model for {0}", G->getName().str());
 
     O.indent(2) << "graph [pad=.5 nodesep=2 ranksep=2 splines=true "
@@ -539,7 +539,7 @@ struct GraphWriter<vara::feature::FeatureModel *> {
   static bool
   visited(std::pair<vara::feature::Feature *, vara::feature::Feature *> Edge,
           const FeatureEdgeSetTy &Skip) {
-    return std::any_of(Skip.begin(), Skip.end(), [Edge](const auto &P) {
+    return llvm::any_of(Skip, [Edge](const auto &P) {
       return P.first == Edge.first && P.second == Edge.second;
     });
   }

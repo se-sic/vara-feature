@@ -8,7 +8,7 @@
 
 namespace vara::feature {
 TEST(BinaryFeature, basicAccessors) {
-  BinaryFeature A("A", true);
+  const BinaryFeature A("A", true);
 
   EXPECT_EQ("A", A.getName());
   EXPECT_TRUE(A.isOptional());
@@ -16,7 +16,7 @@ TEST(BinaryFeature, basicAccessors) {
 }
 
 TEST(BinaryFeature, isa) {
-  BinaryFeature A("A", true);
+  const BinaryFeature A("A", true);
 
   EXPECT_TRUE(llvm::isa<BinaryFeature>(A));
   EXPECT_FALSE(llvm::isa<NumericFeature>(A));

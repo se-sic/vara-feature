@@ -11,6 +11,7 @@
 #include "llvm/IR/Value.h"
 #include "llvm/Support/raw_ostream.h"
 
+#include <algorithm>
 #include <set>
 #include <stack>
 #include <utility>
@@ -73,7 +74,7 @@ public:
   }
 
   [[nodiscard]] bool hasEdgeTo(const FeatureTreeNode &N) const {
-    return std::find(begin(), end(), &N) != end();
+    return llvm::is_contained(children(), &N);
   }
 
   /// Search first (possibly transitive) children of given type in tree

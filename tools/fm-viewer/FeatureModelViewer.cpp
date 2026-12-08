@@ -45,7 +45,7 @@ static llvm::cl::opt<bool>
          llvm::cl::init(false), llvm::cl::cat(FMViewerCategory));
 
 int main(int Argc, char **Argv) {
-  llvm::InitLLVM X(Argc, Argv);
+  const llvm::InitLLVM X(Argc, Argv);
   llvm::cl::HideUnrelatedOptions(FMViewerCategory);
 
   const char *FlagsEnvVar = "FM_VIEWER_FLAGS";

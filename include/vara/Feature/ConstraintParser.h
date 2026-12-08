@@ -120,8 +120,7 @@ public:
     if (auto Kind = TokenList.back().getKind();
         Kind != ConstraintToken::ConstraintTokenKind::END_OF_FILE &&
         Kind != ConstraintToken::ConstraintTokenKind::ERROR) {
-      TokenList.push_back(
-          ConstraintToken(ConstraintToken::ConstraintTokenKind::END_OF_FILE));
+      TokenList.emplace_back(ConstraintToken::ConstraintTokenKind::END_OF_FILE);
     }
 
     return TokenList;

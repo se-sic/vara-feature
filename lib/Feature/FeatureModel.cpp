@@ -137,7 +137,7 @@ loadFeatureModelFromBuffer(std::string FileContent) {
 
 std::unique_ptr<FeatureModel> loadFeatureModel(llvm::StringRef Path) {
   auto FStream = llvm::MemoryBuffer::getFileAsStream(Path);
-  if (std::error_code EC = FStream.getError()) {
+  if (const std::error_code EC = FStream.getError()) {
     llvm::errs() << EC.message() << '\n';
     return {};
   }
@@ -157,7 +157,7 @@ bool verifyFeatureModelFromBuffer(std::string FileContent) {
 
 bool verifyFeatureModel(llvm::StringRef Path) {
   auto FStream = llvm::MemoryBuffer::getFileAsStream(Path);
-  if (std::error_code EC = FStream.getError()) {
+  if (const std::error_code EC = FStream.getError()) {
     llvm::errs() << EC.message() << '\n';
     return {};
   }

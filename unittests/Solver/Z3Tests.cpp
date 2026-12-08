@@ -25,11 +25,11 @@ TEST(Z3Solver, AddFeatureTest) {
   E = S->addFeature("B");
   EXPECT_TRUE(E);
 
-  std::vector<int64_t> Vector{10, 20, 30};
+  const std::vector<int64_t> Vector{10, 20, 30};
   S->addFeature("X", Vector);
   EXPECT_TRUE(E);
 
-  Result F = S->hasValidConfigurations();
+  const Result F = S->hasValidConfigurations();
   EXPECT_TRUE(F);
 
   E = S->addFeature("A");
@@ -48,7 +48,7 @@ TEST(Z3Solver, AddFeatureObjectTest) {
   B.makeRoot("root");
   B.makeFeature<vara::feature::BinaryFeature>("A", true);
   B.addEdge("root", "A");
-  std::vector<int64_t> Vector{0, 1, 2};
+  const std::vector<int64_t> Vector{0, 1, 2};
   B.makeFeature<vara::feature::NumericFeature>(
       "B", vara::feature::NumericFeature::ValueListType(Vector), false);
   B.addEdge("root", "B");

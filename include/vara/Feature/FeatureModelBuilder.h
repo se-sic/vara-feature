@@ -42,7 +42,7 @@ public:
   template <
       typename FeatureTy, typename... Args,
       std::enable_if_t<std::is_base_of_v<Feature, FeatureTy>, bool> = true>
-  FeatureModelBuilder *makeFeature(std::string FeatureName,
+  FeatureModelBuilder *makeFeature(const std::string &FeatureName,
                                    Args &&...FurtherArgs) {
     FeatureBuilder.addFeature(std::make_unique<FeatureTy>(
         FeatureName, std::forward<Args>(FurtherArgs)...));

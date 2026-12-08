@@ -35,7 +35,7 @@ static constexpr char ENCODING[] = "UTF-8";
 
 int FeatureModelXmlWriter::writeFeatureModel(std::string Path) {
   int RC;
-  std::unique_ptr<xmlTextWriter, void (*)(xmlTextWriterPtr)> Writer(
+  const std::unique_ptr<xmlTextWriter, void (*)(xmlTextWriterPtr)> Writer(
       xmlNewTextWriterFilename(Path.data(), 0), &xmlFreeTextWriter);
   if (!Writer) {
     return false;
@@ -48,7 +48,7 @@ int FeatureModelXmlWriter::writeFeatureModel(std::string Path) {
 std::optional<std::string> FeatureModelXmlWriter::writeFeatureModel() {
   int RC;
 
-  std::unique_ptr<xmlDocPtr, void (*)(xmlDocPtr *)> DocPtrPtr(
+  const std::unique_ptr<xmlDocPtr, void (*)(xmlDocPtr *)> DocPtrPtr(
       new xmlDocPtr{nullptr}, [](xmlDocPtr *Ptr) {
         if (*Ptr) {
           xmlFreeDoc(*Ptr);
@@ -56,7 +56,7 @@ std::optional<std::string> FeatureModelXmlWriter::writeFeatureModel() {
         delete (Ptr);
       });
 
-  std::unique_ptr<xmlTextWriter, void (*)(xmlTextWriterPtr)> Writer(
+  const std::unique_ptr<xmlTextWriter, void (*)(xmlTextWriterPtr)> Writer(
       xmlNewTextWriterDoc(DocPtrPtr.get(), 0), &xmlFreeTextWriter);
   if (!Writer) {
     return std::nullopt;
@@ -66,7 +66,7 @@ std::optional<std::string> FeatureModelXmlWriter::writeFeatureModel() {
     return std::nullopt;
   }
 
-  std::unique_ptr<xmlChar *, void (*)(xmlChar **)> XmlBuffPtr(
+  const std::unique_ptr<xmlChar *, void (*)(xmlChar **)> XmlBuffPtr(
       new xmlChar *{nullptr}, [](xmlChar **Ptr) {
         if (*Ptr) {
           xmlFree(*Ptr);
@@ -183,7 +183,7 @@ int FeatureModelXmlWriter::writeBooleanConstraints(xmlTextWriterPtr Writer) {
   struct FeatureCompare {
     bool operator()(Feature *F1, Feature *F2) const { return *F1 < *F2; }
   };
-  std::set<std::set<Feature *, FeatureCompare>> AltGroups;
+  const std::set<std::set<Feature *, FeatureCompare>> AltGroups;
   //  for (auto *F : Fm.features()) {
   //    // skip empty groups
   //    if (F->alternatives().begin() == F->alternatives().end()) {
@@ -398,7 +398,7 @@ int FeatureModelXmlWriter::writeFeature(xmlTextWriterPtr Writer,
         if (LHS->getFeature() &&
             LHS->getFeature()->getName() == Feature1.getName() &&
             RHS->getFeature()) {
-          if (std::find(Excludes.begin(), Excludes.end(), RHS->getFeature()) ==
+          if (std::ranges::find(Excludes, RHS->getFeature()) ==
               Excludes.end()) {
             Excludes.insert(RHS->getFeature());
           }

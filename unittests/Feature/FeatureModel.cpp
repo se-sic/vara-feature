@@ -26,7 +26,7 @@ TEST(FeatureModel, cloneUnique) {
   B.makeFeature<BinaryFeature>("a");
   B.makeFeature<BinaryFeature>("aa")->addEdge("a", "aa");
   B.makeFeature<BinaryFeature>("b");
-  std::unique_ptr<const FeatureModel> FM = B.buildFeatureModel();
+  const std::unique_ptr<const FeatureModel> FM = B.buildFeatureModel();
   ASSERT_TRUE(FM);
 
   auto Clone = FM->clone();
@@ -143,7 +143,7 @@ TEST_F(FeatureModelTest, disjunct) {
 }
 
 TEST_F(FeatureModelTest, disjunctRaw) {
-  BinaryFeature F("B");
+  const BinaryFeature F("B");
 
   EXPECT_NE(*FM->getFeature("a"), F);
   EXPECT_LT(*FM->getFeature("a"), F);
