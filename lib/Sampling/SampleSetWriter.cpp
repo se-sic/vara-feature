@@ -1,7 +1,15 @@
 #include "vara/Sampling/SampleSetWriter.h"
+#include "vara/Configuration/Configuration.h"
+#include "vara/Feature/FeatureModel.h"
+#include "llvm/Support/raw_ostream.h"
 
-#include <llvm/ObjectYAML/YAML.h>
+#include <cassert>
+#include <cstddef>
 #include <llvm/Support/YAMLTraits.h>
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
 
 LLVM_YAML_IS_STRING_MAP(std::string)
 

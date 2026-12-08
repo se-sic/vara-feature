@@ -1,10 +1,17 @@
 #include "vara/Solver/ConfigurationFactory.h"
 
 #include "vara/Feature/ConstraintBuilder.h"
+#include "vara/Feature/Feature.h"
+#include "vara/Feature/FeatureModel.h"
 #include "vara/Feature/FeatureModelBuilder.h"
 
 #include "Utils/UnittestHelper.h"
+#include "vara/Feature/FeatureTreeNode.h"
+#include "vara/Feature/Relationship.h"
 #include "gtest/gtest.h"
+#include <memory>
+#include <set>
+#include <vector>
 
 namespace vara::solver {
 

@@ -1,7 +1,11 @@
 #include "vara/Feature/FeatureModelBuilder.h"
 
 #include "Utils/UnittestHelper.h"
+#include "vara/Feature/Constraint.h"
+#include "vara/Feature/Feature.h"
 #include "gtest/gtest.h"
+#include <memory>
+#include <utility>
 
 namespace vara::feature {
 

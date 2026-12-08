@@ -1,6 +1,10 @@
 #include "vara/Feature/ConstraintParser.h"
+#include "llvm/Support/FormatVariadic.h"
 
 #include "gtest/gtest.h"
+#include <cstdint>
+#include <limits>
+#include <string>
 
 namespace vara::feature {
 

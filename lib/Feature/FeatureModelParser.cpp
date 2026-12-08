@@ -1,21 +1,45 @@
 #include "vara/Feature/FeatureModelParser.h"
+#include "vara/Feature/Constraint.h"
 #include "vara/Feature/ConstraintBuilder.h"
 #include "vara/Feature/ConstraintParser.h"
+#include "vara/Feature/Error.h"
 #include "vara/Feature/Feature.h"
+#include "vara/Feature/FeatureModel.h"
+#include "vara/Feature/FeatureModelTransaction.h"
 #include "vara/Feature/FeatureSourceRange.h"
+#include "vara/Feature/Relationship.h"
+#include "vara/Feature/StepFunction.h"
 #include "vara/Feature/StepFunctionParser.h"
 
 #include "llvm/ADT/StringExtras.h"
+#include "llvm/ADT/StringRef.h"
+#include "llvm/Support/ErrorHandling.h"
 #include "llvm/Support/FormatVariadic.h"
 #include "llvm/Support/raw_ostream.h"
 
+#include "vara/Utils/Result.h"
 #include "vara/Utils/VariantUtil.h"
 
 #include "SxfmConstants.h"
 #include "XmlConstants.h"
 
-#include <iostream>
+#include <algorithm>
+#include <cassert>
+#include <cctype>
+#include <cstddef>
+#include <cstdint>
+#include <cstdlib>
+#include <filesystem>
+#include <functional>
+#include <memory>
+#include <optional>
 #include <regex>
+#include <sstream>
+#include <string>
+#include <tuple>
+#include <unordered_map>
+#include <utility>
+#include <vector>
 
 namespace vara::feature {
 

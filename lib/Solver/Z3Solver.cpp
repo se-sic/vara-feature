@@ -1,7 +1,22 @@
 #include "vara/Solver/Z3Solver.h"
 
+#include "llvm/Support/Casting.h"
 #include "llvm/Support/ErrorHandling.h"
+#include <cassert>
+#include <cstdint>
+#include <memory>
+#include <utility>
+#include <variant>
+#include <vector>
 
+#include "vara/Configuration/Configuration.h"
+#include "vara/Feature/Constraint.h"
+#include "vara/Feature/Feature.h"
+#include "vara/Feature/FeatureModel.h"
+#include "vara/Feature/FeatureTreeNode.h"
+#include "vara/Feature/Relationship.h"
+#include "vara/Solver/Error.h"
+#include "vara/Utils/Result.h"
 #include "z3++.h"
 
 namespace vara::solver {

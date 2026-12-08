@@ -1,5 +1,12 @@
 #include "vara/Solver/SolverFactory.h"
+#include "vara/Feature/Feature.h"
+#include "vara/Feature/FeatureModel.h"
+#include "vara/Feature/FeatureTreeNode.h"
+#include "vara/Solver/Solver.h"
 #include "vara/Solver/Z3Solver.h"
+#include <algorithm>
+#include <memory>
+#include <vector>
 
 namespace vara::solver {
 

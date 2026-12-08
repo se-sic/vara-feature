@@ -1,5 +1,4 @@
 #include "vara/Feature/ConstraintBuilder.h"
-#include "vara/Feature/ConstraintParser.h"
 
 #include "gtest/gtest.h"
 

@@ -1,8 +1,14 @@
 #include "vara/Configuration/Configuration.h"
 
+#include "llvm/ADT/StringRef.h"
+#include "llvm/Support/Error.h"
 #include "llvm/Support/JSON.h"
+#include "llvm/Support/raw_ostream.h"
 
-#include <sstream>
+#include <memory>
+#include <optional>
+#include <string>
+#include <utility>
 
 namespace vara::feature {
 

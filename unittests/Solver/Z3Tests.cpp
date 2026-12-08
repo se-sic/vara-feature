@@ -1,10 +1,20 @@
+#include "vara/Feature/Constraint.h"
+#include "vara/Feature/Feature.h"
+#include "vara/Feature/Relationship.h"
+#include "vara/Solver/Error.h"
 #include "vara/Solver/Z3Solver.h"
 
+#include "vara/Utils/Result.h"
 #include "z3++.h"
 
 #include "vara/Feature/FeatureModelBuilder.h"
 #include "vara/Solver/ConfigurationFactory.h"
 #include "gtest/gtest.h"
+#include <cstdint>
+#include <iterator>
+#include <memory>
+#include <utility>
+#include <vector>
 
 namespace vara::solver {
 

@@ -1,12 +1,16 @@
+#include "vara/Configuration/Configuration.h"
 #include "vara/Feature/FeatureModel.h"
 #include "vara/Sampling/SampleSetParser.h"
 #include "vara/Sampling/SampleSetWriter.h"
 #include "vara/Solver/ConfigurationFactory.h"
 
 #include "llvm/Support/CommandLine.h"
-#include "llvm/Support/Errc.h"
 #include "llvm/Support/InitLLVM.h"
-#include "llvm/Support/MemoryBuffer.h"
+#include "llvm/Support/raw_ostream.h"
+#include <memory>
+#include <string>
+#include <system_error>
+#include <vector>
 
 static llvm::cl::OptionCategory
     ConfigCreatorCategory("Configuration generator options");

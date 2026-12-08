@@ -1,6 +1,9 @@
 #include "vara/Feature/FeatureSourceRange.h"
 
 #include "gtest/gtest.h"
+#include <filesystem>
+#include <memory>
+#include <optional>
 
 namespace vara::feature {
 

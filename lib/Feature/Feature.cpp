@@ -1,6 +1,14 @@
 #include "vara/Feature/Feature.h"
+#include "vara/Feature/FeatureSourceRange.h"
+#include "llvm/Support/Casting.h"
+#include "llvm/Support/FormatVariadic.h"
 
-#include <iterator>
+#include <algorithm>
+#include <cassert>
+#include <sstream>
+#include <stack>
+#include <string>
+#include <variant>
 
 namespace vara::feature {
 

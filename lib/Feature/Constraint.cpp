@@ -1,5 +1,9 @@
 #include "vara/Feature/Constraint.h"
 #include "vara/Feature/Feature.h"
+#include "llvm/Support/FormatVariadic.h"
+#include <memory>
+#include <string>
+#include <variant>
 
 namespace vara::feature {
 bool BinaryConstraint::accept(ConstraintVisitor &V) { return V.visit(this); }

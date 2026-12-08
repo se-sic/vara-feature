@@ -1,5 +1,5 @@
-#include "vara/Feature/FeatureModel.h"
-#include "vara/Feature/FeatureModelBuilder.h"
+#include "vara/Feature/Feature.h"
+#include "vara/Feature/FeatureSourceRange.h"
 
 #include "gtest/gtest.h"
 

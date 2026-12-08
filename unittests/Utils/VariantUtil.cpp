@@ -1,6 +1,5 @@
 #include "vara/Utils/VariantUtil.h"
 
-#include "gtest/gtest-death-test.h"
 #include "gtest/gtest.h"
 
 #include <limits>

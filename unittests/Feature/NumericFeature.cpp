@@ -1,9 +1,14 @@
+#include "vara/Feature/Feature.h"
 #include "vara/Feature/FeatureModelBuilder.h"
 
 #include "llvm/Support/Casting.h"
 
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
+#include <cstdint>
+#include <iterator>
+#include <variant>
+#include <vector>
 
 namespace vara::feature {
 TEST(NumericFeature, NumericFeatureBasics) {

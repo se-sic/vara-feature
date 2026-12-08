@@ -1,7 +1,11 @@
 #include "vara/Feature/OrderedFeatureVector.h"
+#include "vara/Feature/Feature.h"
+#include "vara/Feature/FeatureModel.h"
 #include "vara/Feature/FeatureModelBuilder.h"
 
 #include "gtest/gtest.h"
+#include <memory>
+#include <vector>
 
 namespace vara::feature::deprecated {
 

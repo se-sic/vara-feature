@@ -1,6 +1,7 @@
 #include "vara/Feature/StepFunction.h"
 
 #include "gtest/gtest.h"
+#include <functional>
 
 namespace vara::feature {
 

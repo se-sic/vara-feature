@@ -1,6 +1,7 @@
 #include "vara/Sampling/SamplingMethods.h"
 
 #include "stats.hpp"
+#include <tuple>
 
 namespace vara::sampling {
 

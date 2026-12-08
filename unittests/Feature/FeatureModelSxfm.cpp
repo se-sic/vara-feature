@@ -5,8 +5,6 @@
 #include "llvm/Support/MemoryBuffer.h"
 #include "gtest/gtest.h"
 
-#include <iostream>
-
 namespace vara::feature {
 
 /// This test checks whether the feature model is read in correctly.

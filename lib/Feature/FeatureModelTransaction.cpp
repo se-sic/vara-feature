@@ -1,8 +1,20 @@
 #include "vara/Feature/FeatureModelTransaction.h"
+#include "vara/Feature/Feature.h"
+#include "vara/Feature/FeatureModel.h"
+#include "vara/Feature/FeatureSourceRange.h"
+#include "vara/Feature/FeatureTreeNode.h"
+#include "vara/Feature/Relationship.h"
 #include "vara/Utils/VariantUtil.h"
+#include "llvm/Support/Casting.h"
 
 #include <algorithm>
-#include <iostream>
+#include <iterator>
+#include <memory>
+#include <optional>
+#include <set>
+#include <string>
+#include <utility>
+#include <variant>
 #include <vector>
 
 namespace vara::feature {

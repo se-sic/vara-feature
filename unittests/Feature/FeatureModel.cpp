@@ -1,9 +1,15 @@
+#include "vara/Feature/FeatureModel.h"
+#include "vara/Feature/Constraint.h"
+#include "vara/Feature/Error.h"
+#include "vara/Feature/Feature.h"
 #include "vara/Feature/FeatureModelBuilder.h"
 #include "vara/Feature/FeatureModelTransaction.h"
-
-#include "llvm/ADT/SetVector.h"
+#include "vara/Feature/Relationship.h"
+#include "vara/Utils/Result.h"
 
 #include "gtest/gtest.h"
+#include <memory>
+#include <vector>
 
 namespace vara::feature {
 

@@ -1,6 +1,7 @@
 #include "vara/Configuration/Configuration.h"
 
 #include "gtest/gtest.h"
+#include <string>
 
 namespace vara::feature {
 TEST(Configuration, parsingTest) {

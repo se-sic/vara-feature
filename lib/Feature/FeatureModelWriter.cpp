@@ -1,12 +1,23 @@
 #include "vara/Feature/FeatureModelWriter.h"
+#include "vara/Feature/Constraint.h"
+#include "vara/Feature/Feature.h"
 #include "vara/Feature/FeatureModel.h"
+#include "vara/Feature/FeatureSourceRange.h"
 #include "vara/Feature/OrderedFeatureVector.h"
 
+#include <algorithm>
+#include <iterator>
 #include <llvm/Support/Casting.h>
+#include <memory>
+#include <optional>
+#include <set>
+#include <string>
+#include <variant>
 
 #include "XmlConstants.h"
 
 #include "libxml/xmlwriter.h"
+#include "vara/Feature/Relationship.h"
 
 #define CHECK_RC                                                               \
   if (RC < 0) {                                                                \

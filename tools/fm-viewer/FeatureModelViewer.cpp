@@ -1,12 +1,17 @@
 #include "vara/Feature/FeatureModel.h"
 
+#include "llvm/ADT/Twine.h"
 #include "llvm/Support/CommandLine.h"
 #include "llvm/Support/Errc.h"
+#include "llvm/Support/ErrorOr.h"
+#include "llvm/Support/GraphWriter.h"
 #include "llvm/Support/InitLLVM.h"
-#include "llvm/Support/MemoryBuffer.h"
 #include "llvm/Support/Program.h"
+#include "llvm/Support/raw_ostream.h"
 
+#include <memory>
 #include <optional>
+#include <string>
 
 static llvm::cl::OptionCategory
     FMViewerCategory("Feature model viewer options");

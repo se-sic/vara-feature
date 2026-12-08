@@ -1,6 +1,7 @@
 #include "vara/Feature/OrderedFeatureVector.h"
+#include "vara/Feature/Feature.h"
 
-#include <iterator>
+#include <algorithm>
 
 namespace vara::feature::deprecated {
 

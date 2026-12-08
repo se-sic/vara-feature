@@ -1,8 +1,10 @@
+#include "vara/Feature/Feature.h"
 #include "vara/Feature/FeatureModelBuilder.h"
 
 #include "llvm/Support/Casting.h"
 
 #include "gtest/gtest.h"
+#include <iterator>
 
 namespace vara::feature {
 TEST(BinaryFeature, basicAccessors) {

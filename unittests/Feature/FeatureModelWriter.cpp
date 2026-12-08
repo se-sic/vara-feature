@@ -6,7 +6,7 @@
 #include "llvm/Support/MemoryBuffer.h"
 #include "gtest/gtest.h"
 
-#include <iostream>
+#include <string>
 
 namespace vara::feature {
 
