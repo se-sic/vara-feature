@@ -5,6 +5,8 @@ Checks: '-*,
            -misc-unused-parameters,
            -misc-non-private-member-variables-in-classes,
            -misc-no-recursion,
+           -misc-use-internal-linkage,
+           -misc-use-anonymous-namespace,
          readability-*,
            -readability-else-after*,
            -readability-simplify-boolean-expr,
@@ -32,10 +34,19 @@ Checks: '-*,
            -modernize-avoid-c-arrays,
            -modernize-use-trailing-return-type,
          performance-*,
+           -performance-enum-size,
          clang-analyzer-*,
         '
 WarningsAsErrors: '*'
+# Only report diagnostics in vara-feature's own headers, never in system or
+# external (third-party) headers.
+HeaderFilterRegex: '/(include/vara/.*|lib/[A-Za-z]+/[^/]+|tools/[^/]+/[^/]+|unittests/[^/]+/[^/]+)\.h$'
+SystemHeaders: false
 CheckOptions:
+  # Third-party libraries are used through their umbrella headers; do not
+  # suggest their internal headers or flag the umbrella headers as unused.
+  - key:             misc-include-cleaner.IgnoreHeaders
+    value:           'libxml/.*;z3.*\.h;z3\+\+\.h;stats\.hpp;stats_incl/.*;csv\.hpp;internal/csv_.*\.hpp'
   - key:             readability-identifier-naming.ClassCase
     value:           CamelCase
   - key:             readability-identifier-naming.EnumCase

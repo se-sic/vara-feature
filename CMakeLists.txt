@@ -131,10 +131,7 @@ find_program(
 add_custom_target(
   tidy-vara-feature
   ${VARA_FEATURE_RUN_CLANG_TIDY}
-  -header-filter=vara/.*
-  lib/*
-  unittests/*
-  tools/*
+  "^${CMAKE_CURRENT_SOURCE_DIR}/(lib|unittests|tools)/"
   WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
   COMMENT "Run clang-tidy over vara-feature files"
 )
@@ -195,7 +192,7 @@ check_std_filesystem_flags(STD_FS_LIB)
 include_directories(include/)
 
 find_package(LibXml2 REQUIRED)
-include_directories(${LIBXML2_INCLUDE_DIR})
+include_directories(SYSTEM ${LIBXML2_INCLUDE_DIR})
 
 include_directories(external/stats/include)
 include_directories(external/gcem/include/)
