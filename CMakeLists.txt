@@ -12,7 +12,7 @@ endif()
 
 # CMake CXX options
 set(CMAKE_EXPORT_COMPILE_COMMANDS YES)
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
@@ -145,7 +145,7 @@ include("vara_feature_macros")
 
 # Include external dependencies
 if(NOT VARA_FEATURE_IN_TREE)
-  set(MIN_LLVM_REQUIRED 14)
+  set(MIN_LLVM_REQUIRED 16)
 
   # Only search for LLVM if we build out of tree
   if(DEFINED LLVM_REQUESTED_VERSION)
