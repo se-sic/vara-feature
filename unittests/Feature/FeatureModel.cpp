@@ -7,6 +7,8 @@
 #include "vara/Feature/Relationship.h"
 #include "vara/Utils/Result.h"
 
+#include "llvm/Support/Casting.h"
+
 #include "gtest/gtest.h"
 #include <memory>
 #include <vector>

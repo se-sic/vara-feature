@@ -16,10 +16,10 @@ TEST(ConstraintLexer, error) {
 
   EXPECT_EQ(TokenList[0].getKind(),
             ConstraintToken::ConstraintTokenKind::IDENTIFIER);
-  EXPECT_EQ(*TokenList[0].getValue(), "feature_A");
+  EXPECT_EQ(TokenList[0].getValue(), "feature_A");
   EXPECT_EQ(TokenList[1].getKind(),
             ConstraintToken::ConstraintTokenKind::ERROR);
-  EXPECT_EQ(*TokenList[1].getValue(), "#");
+  EXPECT_EQ(TokenList[1].getValue(), "#");
 }
 
 TEST(ConstraintLexer, end) {
@@ -30,7 +30,7 @@ TEST(ConstraintLexer, end) {
 
   EXPECT_EQ(TokenList[0].getKind(),
             ConstraintToken::ConstraintTokenKind::IDENTIFIER);
-  EXPECT_EQ(*TokenList[0].getValue(), "feature_A");
+  EXPECT_EQ(TokenList[0].getValue(), "feature_A");
   EXPECT_EQ(TokenList[1].getKind(),
             ConstraintToken::ConstraintTokenKind::END_OF_FILE);
 }
@@ -45,7 +45,7 @@ TEST(ConstraintLexer, scientific) {
   EXPECT_EQ(TokenList[0].getKind(), ConstraintToken::ConstraintTokenKind::NEG);
   EXPECT_EQ(TokenList[1].getKind(),
             ConstraintToken::ConstraintTokenKind::NUMBER);
-  EXPECT_EQ(*TokenList[1].getValue(),
+  EXPECT_EQ(TokenList[1].getValue(),
             llvm::formatv("{0}0e+2", std::numeric_limits<long>::max()).str());
   EXPECT_EQ(TokenList[2].getKind(),
             ConstraintToken::ConstraintTokenKind::END_OF_FILE);
@@ -71,7 +71,7 @@ protected:
     EXPECT_EQ(TokenList[0].getKind(), Kind);
     EXPECT_EQ(TokenList[1].getKind(),
               ConstraintToken::ConstraintTokenKind::IDENTIFIER);
-    EXPECT_EQ(*TokenList[1].getValue(), "feature_A");
+    EXPECT_EQ(TokenList[1].getValue(), "feature_A");
     EXPECT_EQ(TokenList[2].getKind(),
               ConstraintToken::ConstraintTokenKind::END_OF_FILE);
   }
@@ -84,11 +84,11 @@ protected:
 
     EXPECT_EQ(TokenList[0].getKind(),
               ConstraintToken::ConstraintTokenKind::IDENTIFIER);
-    EXPECT_EQ(*TokenList[0].getValue(), "feature_A");
+    EXPECT_EQ(TokenList[0].getValue(), "feature_A");
     EXPECT_EQ(TokenList[1].getKind(), Kind);
     EXPECT_EQ(TokenList[2].getKind(),
               ConstraintToken::ConstraintTokenKind::IDENTIFIER);
-    EXPECT_EQ(*TokenList[2].getValue(), "feature_B");
+    EXPECT_EQ(TokenList[2].getValue(), "feature_B");
     EXPECT_EQ(TokenList[3].getKind(),
               ConstraintToken::ConstraintTokenKind::END_OF_FILE);
   }
@@ -130,7 +130,7 @@ TEST(ConstraintLexer, tokenizeSxfmOr) {
 
   EXPECT_EQ(TokenList[0].getKind(),
             ConstraintToken::ConstraintTokenKind::IDENTIFIER);
-  EXPECT_EQ(*TokenList[0].getValue(), "feature_Aor");
+  EXPECT_EQ(TokenList[0].getValue(), "feature_Aor");
   EXPECT_EQ(TokenList[1].getKind(),
             ConstraintToken::ConstraintTokenKind::WHITESPACE);
   EXPECT_EQ(TokenList[2].getKind(), ConstraintToken::ConstraintTokenKind::OR);
@@ -138,7 +138,7 @@ TEST(ConstraintLexer, tokenizeSxfmOr) {
             ConstraintToken::ConstraintTokenKind::WHITESPACE);
   EXPECT_EQ(TokenList[4].getKind(),
             ConstraintToken::ConstraintTokenKind::IDENTIFIER);
-  EXPECT_EQ(*TokenList[4].getValue(), "orfeature_B");
+  EXPECT_EQ(TokenList[4].getValue(), "orfeature_B");
   EXPECT_EQ(TokenList[5].getKind(),
             ConstraintToken::ConstraintTokenKind::END_OF_FILE);
 }
