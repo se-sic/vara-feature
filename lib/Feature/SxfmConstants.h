@@ -1,4 +1,4 @@
-#ifndef VARA_FEATURE_SXFMCONSTANTS_H
+#ifndef VARA_FEATURE_SXFMCONSTANTS_H // NOLINT(llvm-header-guard)
 #define VARA_FEATURE_SXFMCONSTANTS_H
 
 #include "libxml/tree.h"
@@ -15,7 +15,7 @@ public:
   ~SxfmConstants() = delete;
   static inline const int WILDCARD = -1;
   static constexpr xmlChar NAME[] = "name";
-  static constexpr xmlChar FEATURE_TREE[] = "feature_tree";
+  static constexpr xmlChar FEATURETREE[] = "feature_tree";
   static constexpr xmlChar CONSTRAINTS[] = "constraints";
   static constexpr xmlChar INDENTATION[] = "indentation_string";
   static inline const std::string DtdRaw =

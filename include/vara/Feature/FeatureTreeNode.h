@@ -74,7 +74,7 @@ public:
   }
 
   [[nodiscard]] bool hasEdgeTo(const FeatureTreeNode &N) const {
-    return llvm::is_contained(children(), &N);
+    return std::ranges::find(begin(), end(), &N) != end();
   }
 
   /// Search first (possibly transitive) children of given type in tree
@@ -118,9 +118,7 @@ private:
 
   bool addEdge(FeatureTreeNode *Feature) { return DGNode::addEdge(*Feature); }
 
-  void removeEdge(FeatureTreeNode *Feature) {
-    return DGNode::removeEdge(*Feature);
-  }
+  void removeEdge(FeatureTreeNode *Feature) { DGNode::removeEdge(*Feature); }
 
   template <typename T>
   static void getChildrenImpl(FeatureTreeNode *N,

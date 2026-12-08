@@ -539,9 +539,7 @@ struct GraphWriter<vara::feature::FeatureModel *> {
   static bool
   visited(std::pair<vara::feature::Feature *, vara::feature::Feature *> Edge,
           const FeatureEdgeSetTy &Skip) {
-    return llvm::any_of(Skip, [Edge](const auto &P) {
-      return P.first == Edge.first && P.second == Edge.second;
-    });
+    return Skip.contains(Edge);
   }
 
   /// Output feature model (tree) recursively.

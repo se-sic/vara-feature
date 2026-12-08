@@ -95,16 +95,14 @@ public:
 
   Result(Error<ErrorTy> E) : Variant(std::move(E)) {}
 
-  template <typename... ArgsTy,
-            std::enable_if_t<std::is_constructible_v<ValueTy, ArgsTy...>,
-                             bool> = true>
+  template <typename... ArgsTy>
+    requires std::is_constructible_v<ValueTy, ArgsTy...>
   Result(ArgsTy &&...Args)
       : Variant(std::in_place_type<Ok<ValueTy>>,
                 std::forward<ArgsTy>(Args)...) {}
 
-  template <typename... ArgsTy,
-            std::enable_if_t<std::is_constructible_v<ErrorTy, ArgsTy...>,
-                             bool> = true>
+  template <typename... ArgsTy>
+    requires std::is_constructible_v<ErrorTy, ArgsTy...>
   Result(ArgsTy &&...Args)
       : Variant(std::in_place_type<Error<ErrorTy>>,
                 std::forward<ArgsTy>(Args)...) {}

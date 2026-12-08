@@ -5,9 +5,10 @@
 #include "vara/Feature/FeatureSourceRange.h"
 #include "vara/Feature/OrderedFeatureVector.h"
 
+#include "llvm/Support/Casting.h"
+
 #include <algorithm>
 #include <iterator>
-#include <llvm/Support/Casting.h>
 #include <memory>
 #include <optional>
 #include <set>
@@ -104,14 +105,14 @@ int FeatureModelXmlWriter::writeVm(xmlTextWriterPtr Writer) {
   RC = xmlTextWriterStartElement(Writer, XmlConstants::VM);
   CHECK_RC
   RC = xmlTextWriterWriteAttribute(Writer, XmlConstants::NAME,
-                                   charToUChar(FM.getName().data()));
+                                   charToUChar(FM.getName().str().c_str()));
   CHECK_RC
   RC = xmlTextWriterWriteAttribute(Writer, XmlConstants::ROOT,
                                    charToUChar(FM.getPath().string().data()));
   CHECK_RC
   if (!FM.getCommit().empty()) {
     RC = xmlTextWriterWriteAttribute(Writer, XmlConstants::COMMIT,
-                                     charToUChar(FM.getCommit().data()));
+                                     charToUChar(FM.getCommit().str().c_str()));
   }
   CHECK_RC
   RC = writeBinaryFeatures(Writer);
@@ -200,14 +201,15 @@ int FeatureModelXmlWriter::writeBooleanConstraints(xmlTextWriterPtr Writer) {
     CHECK_RC
 
     auto F = Group.begin();
-    RC = xmlTextWriterWriteString(Writer, charToUChar((*F)->getName().data()));
+    RC = xmlTextWriterWriteString(Writer,
+                                  charToUChar((*F)->getName().str().c_str()));
     CHECK_RC
     ++F;
     for (; F != Group.end(); ++F) {
       RC = xmlTextWriterWriteString(Writer, charToUChar(" | "));
       CHECK_RC
-      RC =
-          xmlTextWriterWriteString(Writer, charToUChar((*F)->getName().data()));
+      RC = xmlTextWriterWriteString(Writer,
+                                    charToUChar((*F)->getName().str().c_str()));
       CHECK_RC
     }
 
@@ -318,14 +320,14 @@ int FeatureModelXmlWriter::writeFeature(xmlTextWriterPtr Writer,
   CHECK_RC
 
   RC = xmlTextWriterWriteElement(Writer, XmlConstants::NAME,
-                                 charToUChar(Feature1.getName().data()));
+                                 charToUChar(Feature1.getName().str().c_str()));
   CHECK_RC
 
   // parent
   if (Feature1.getParentFeature()) {
     RC = xmlTextWriterWriteElement(
         Writer, XmlConstants::PARENT,
-        charToUChar(Feature1.getParentFeature()->getName().data()));
+        charToUChar(Feature1.getParentFeature()->getName().str().c_str()));
     CHECK_RC
   }
 
@@ -339,7 +341,7 @@ int FeatureModelXmlWriter::writeFeature(xmlTextWriterPtr Writer,
 
     for (Feature *F : Children) {
       RC = xmlTextWriterWriteElement(Writer, XmlConstants::OPTIONS,
-                                     charToUChar(F->getName().data()));
+                                     charToUChar(F->getName().str().c_str()));
       CHECK_RC
     }
 
@@ -372,7 +374,7 @@ int FeatureModelXmlWriter::writeFeature(xmlTextWriterPtr Writer,
 
     for (Feature *F : Implications) {
       RC = xmlTextWriterWriteElement(Writer, XmlConstants::OPTIONS,
-                                     charToUChar(F->getName().data()));
+                                     charToUChar(F->getName().str().c_str()));
       CHECK_RC
     }
 
@@ -413,7 +415,7 @@ int FeatureModelXmlWriter::writeFeature(xmlTextWriterPtr Writer,
 
     for (Feature *F : Excludes) {
       RC = xmlTextWriterWriteElement(Writer, XmlConstants::OPTIONS,
-                                     charToUChar(F->getName().data()));
+                                     charToUChar(F->getName().str().c_str()));
       CHECK_RC
     }
 

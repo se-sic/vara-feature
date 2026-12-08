@@ -1,4 +1,4 @@
-#ifndef VARA_FEATURE_XMLCONSTANTS_H
+#ifndef VARA_FEATURE_XMLCONSTANTS_H // NOLINT(llvm-header-guard)
 #define VARA_FEATURE_XMLCONSTANTS_H
 
 #include "libxml/tree.h"

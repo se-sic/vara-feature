@@ -23,7 +23,7 @@ public:
 
   FeatureModelBuilder(const FeatureModelBuilder &) = delete;
   FeatureModelBuilder &operator=(const FeatureModelBuilder &) = delete;
-  FeatureModelBuilder(FeatureModelBuilder &&) = default;
+  FeatureModelBuilder(FeatureModelBuilder &&) noexcept = default;
   FeatureModelBuilder &operator=(FeatureModelBuilder &&) = default;
 
   ~FeatureModelBuilder() {
@@ -39,9 +39,8 @@ public:
   ///                        \a Feature constructor
   ///
   /// \returns FeatureModelBuilder
-  template <
-      typename FeatureTy, typename... Args,
-      std::enable_if_t<std::is_base_of_v<Feature, FeatureTy>, bool> = true>
+  template <typename FeatureTy, typename... Args>
+    requires std::is_base_of_v<Feature, FeatureTy>
   FeatureModelBuilder *makeFeature(const std::string &FeatureName,
                                    Args &&...FurtherArgs) {
     FeatureBuilder.addFeature(std::make_unique<FeatureTy>(

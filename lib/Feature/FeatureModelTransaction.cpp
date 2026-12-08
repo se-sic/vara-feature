@@ -88,7 +88,9 @@ canBeDeletedRecursively(FeatureModel &FM, detail::FeatureVariantTy &FV,
 
   std::set<FeatureTreeNode *> Intersection;
   auto AllChildrenInSubtree = ActualFeature->getChildren();
-  // NOLINTNEXTLINE(modernize-use-ranges): llvm::SmallSet is not a std range
+  // llvm::SmallSet iterators do not model std::sentinel_for, so the
+  // std::ranges algorithms cannot be used here.
+  // NOLINTNEXTLINE(modernize-use-ranges)
   std::set_intersection(AllChildrenInSubtree.begin(),
                         AllChildrenInSubtree.end(), OtherFeatures.begin(),
                         OtherFeatures.end(),

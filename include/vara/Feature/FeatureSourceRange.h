@@ -191,7 +191,7 @@ public:
 
   FeatureSourceRange(const FeatureSourceRange &L) = default;
   FeatureSourceRange &operator=(const FeatureSourceRange &) = default;
-  FeatureSourceRange(FeatureSourceRange &&) = default;
+  FeatureSourceRange(FeatureSourceRange &&) noexcept = default;
   FeatureSourceRange &operator=(FeatureSourceRange &&) = default;
   virtual ~FeatureSourceRange() = default;
 

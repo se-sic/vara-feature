@@ -221,7 +221,7 @@ TEST_F(FeatureModelTest, dfs) {
 
   EXPECT_EQ(Expected.size(), FM->size());
   for (const auto *F : *FM) {
-    EXPECT_STREQ(Expected.back()->getName().data(), F->getName().data());
+    EXPECT_EQ(Expected.back()->getName(), F->getName());
     ASSERT_EQ(*Expected.back(), *F);
     Expected.pop_back();
   }

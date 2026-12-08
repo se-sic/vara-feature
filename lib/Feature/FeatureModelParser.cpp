@@ -399,10 +399,14 @@ FeatureModelXmlParser::detectXMLAlternatives(FeatureModel &FM) {
   const auto &FMConstRef = FM;
   for (auto *F : FMConstRef) {
     auto Children = F->getChildren<Feature>();
+    // llvm::SmallSet iterators do not model std::sentinel_for, so the
+    // std::ranges algorithms cannot be used here.
     if (Children.size() > 1 &&
-        llvm::all_of(Children, [Children](auto *F) {
+        // NOLINTNEXTLINE(modernize-use-ranges)
+        std::all_of(Children.begin(), Children.end(), [&Children](auto *F) {
           return !F->isOptional() &&
-                 llvm::all_of(Children, [F](auto *C) {
+                 // NOLINTNEXTLINE(modernize-use-ranges)
+                 std::all_of(Children.begin(), Children.end(), [F](auto *C) {
                    return F == C ||
                           (detectExclude(F, C) && detectExclude(C, F));
                  });
@@ -536,7 +540,7 @@ bool FeatureModelSxfmParser::parseVm(xmlNode *Node) {
 
   for (xmlNode *H = Node->children; H; H = H->next) {
     if (H->type == XML_ELEMENT_NODE) {
-      if (!xmlStrcmp(H->name, SxfmConstants::FEATURE_TREE)) {
+      if (!xmlStrcmp(H->name, SxfmConstants::FEATURETREE)) {
         // Check whether a custom indentation is defined in the feature tree and
         // set it accordingly
         {
