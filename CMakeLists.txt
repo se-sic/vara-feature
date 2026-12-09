@@ -131,7 +131,7 @@ find_program(
 add_custom_target(
   tidy-vara-feature
   ${VARA_FEATURE_RUN_CLANG_TIDY}
-  "^${CMAKE_CURRENT_SOURCE_DIR}/(lib|unittests|tools)/"
+  "\"^${CMAKE_CURRENT_SOURCE_DIR}/(lib|unittests|tools)/\""
   WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
   COMMENT "Run clang-tidy over vara-feature files"
 )

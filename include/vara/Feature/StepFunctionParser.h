@@ -176,6 +176,7 @@ private:
       case StepFunctionToken::TokenKind::ERROR:
         assert(peek().getValue().has_value());
         llvm::errs() << "Lexical error: Unexpected character '"
+                     // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
                      << *peek().getValue() << "'\n";
         return std::nullopt;
       case StepFunctionToken::TokenKind::END_OF_FILE:
@@ -195,10 +196,12 @@ private:
         return std::nullopt;
       case StepFunctionToken::TokenKind::IDENTIFIER:
         assert(peek().getValue().has_value());
+        // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
         return {*next().getValue()};
       case StepFunctionToken::TokenKind::NUMBER:
         assert(peek().getValue().has_value());
         double Number;
+        // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
         llvm::StringRef(*next().getValue()).getAsDouble(Number);
         return {Number};
       }
@@ -212,6 +215,7 @@ private:
       case StepFunctionToken::TokenKind::ERROR:
         assert(peek().getValue().has_value());
         llvm::errs() << "Lexical error: Unexpected character '"
+                     // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
                      << *peek().getValue() << "'\n";
         return std::nullopt;
       case StepFunctionToken::TokenKind::END_OF_FILE:
@@ -232,11 +236,13 @@ private:
       case StepFunctionToken::TokenKind::IDENTIFIER:
         assert(peek().getValue().has_value());
         llvm::errs() << "Syntax error: Unexpected identifier '"
+                     // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
                      << *peek().getValue() << "'\n";
         return std::nullopt;
       case StepFunctionToken::TokenKind::NUMBER:
         assert(peek().getValue().has_value());
         llvm::errs() << "Syntax error: Unexpected number '"
+                     // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
                      << *peek().getValue() << "'\n";
         return std::nullopt;
       }
@@ -250,6 +256,7 @@ private:
       case StepFunctionToken::TokenKind::ERROR:
         assert(peek().getValue().has_value());
         llvm::errs() << "Lexical error: Unexpected character '"
+                     // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
                      << *peek().getValue() << "'\n";
         return false;
       case StepFunctionToken::TokenKind::END_OF_FILE:
@@ -269,11 +276,13 @@ private:
       case StepFunctionToken::TokenKind::IDENTIFIER:
         assert(peek().getValue().has_value());
         llvm::errs() << "Syntax error: Unexpected identifier '"
+                     // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
                      << *peek().getValue() << "'\n";
         return false;
       case StepFunctionToken::TokenKind::NUMBER:
         assert(peek().getValue().has_value());
         llvm::errs() << "Syntax error: Unexpected number '"
+                     // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
                      << *peek().getValue() << "'\n";
         return false;
       }

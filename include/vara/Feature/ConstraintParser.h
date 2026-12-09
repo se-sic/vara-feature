@@ -324,6 +324,7 @@ private:
       case ConstraintToken::ConstraintTokenKind::ERROR:
         assert(peek().getValue().has_value());
         llvm::errs() << "Lexical error: Unexpected character '"
+                     // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
                      << *peek().getValue() << "'\n";
         return nullptr;
       case ConstraintToken::ConstraintTokenKind::WHITESPACE:
@@ -394,6 +395,7 @@ private:
       case ConstraintToken::ConstraintTokenKind::ERROR:
         assert(peek().getValue().has_value());
         llvm::errs() << "Lexical error: Unexpected character '"
+                     // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
                      << *peek().getValue() << "'\n";
         return nullptr;
       case ConstraintToken::ConstraintTokenKind::END_OF_FILE:
@@ -473,6 +475,7 @@ private:
       case ConstraintToken::ConstraintTokenKind::ERROR:
         assert(peek().getValue().has_value());
         llvm::errs() << "Lexical error: Unexpected character '"
+                     // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
                      << *peek().getValue() << "'\n";
         return nullptr;
       case ConstraintToken::ConstraintTokenKind::END_OF_FILE:
@@ -503,10 +506,12 @@ private:
       case ConstraintToken::ConstraintTokenKind::IDENTIFIER:
         assert(peek().getValue().has_value());
         return std::make_unique<PrimaryFeatureConstraint>(
+            // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
             std::make_unique<Feature>(*next().getValue()));
       case ConstraintToken::ConstraintTokenKind::NUMBER:
         assert(peek().getValue().has_value());
         return std::make_unique<PrimaryIntegerConstraint>(
+            // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
             parseInteger(*next().getValue(), Line));
       case ConstraintToken::ConstraintTokenKind::NOT:
         consume(ConstraintToken::ConstraintTokenKind::NOT);
