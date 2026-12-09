@@ -2,6 +2,7 @@
 #include "vara/Feature/FeatureModel.h"
 #include "vara/Utils/Result.h"
 #include "llvm/Support/raw_ostream.h"
+
 #include <cassert>
 #include <memory>
 #include <utility>

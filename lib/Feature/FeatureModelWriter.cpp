@@ -4,6 +4,7 @@
 #include "vara/Feature/FeatureModel.h"
 #include "vara/Feature/FeatureSourceRange.h"
 #include "vara/Feature/OrderedFeatureVector.h"
+#include "vara/Feature/Relationship.h"
 
 #include "llvm/Support/Casting.h"
 
@@ -18,7 +19,6 @@
 #include "XmlConstants.h"
 
 #include "libxml/xmlwriter.h"
-#include "vara/Feature/Relationship.h"
 
 #define CHECK_RC                                                               \
   if (RC < 0) {                                                                \

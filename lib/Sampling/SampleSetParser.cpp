@@ -1,9 +1,9 @@
 #include "vara/Sampling/SampleSetParser.h"
 
-#include "stats.hpp"
 #include "vara/Configuration/Configuration.h"
 #include "vara/Feature/FeatureModel.h"
 #include "llvm/ADT/StringRef.h"
+
 #include <algorithm>
 #include <memory>
 #include <string>

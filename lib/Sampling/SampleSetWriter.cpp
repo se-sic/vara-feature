@@ -1,6 +1,7 @@
 #include "vara/Sampling/SampleSetWriter.h"
 #include "vara/Configuration/Configuration.h"
 #include "vara/Feature/FeatureModel.h"
+
 #include "llvm/Support/YAMLTraits.h"
 #include "llvm/Support/raw_ostream.h"
 

@@ -4,6 +4,7 @@
 #include "vara/Feature/FeatureTreeNode.h"
 #include "vara/Solver/Solver.h"
 #include "vara/Solver/Z3Solver.h"
+
 #include <algorithm>
 #include <memory>
 #include <vector>
