@@ -1,0 +1,3 @@
+InheritParentConfig: true
+# The check does not understand gtest's ASSERT_TRUE(Opt.has_value()) guards.
+Checks: '-bugprone-unchecked-optional-access'
