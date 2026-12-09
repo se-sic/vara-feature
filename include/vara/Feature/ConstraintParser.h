@@ -15,18 +15,6 @@ namespace vara::feature {
 //                               ConstraintToken
 //===----------------------------------------------------------------------===//
 
-namespace legacy {
-// NOLINTNEXTLINE(readability-identifier-naming)
-[[nodiscard]] inline bool starts_with(llvm::StringRef Str,
-                                      llvm::StringRef Prefix) {
-#if LLVM_VERSION_MAJOR <= 14
-  return Str.startswith(Prefix);
-#else
-  return Str.starts_with(Prefix);
-#endif
-}
-} // namespace legacy
-
 class ConstraintToken {
 public:
   using PrecedenceTy = unsigned int;
@@ -132,8 +120,7 @@ public:
     if (auto Kind = TokenList.back().getKind();
         Kind != ConstraintToken::ConstraintTokenKind::END_OF_FILE &&
         Kind != ConstraintToken::ConstraintTokenKind::ERROR) {
-      TokenList.push_back(
-          ConstraintToken(ConstraintToken::ConstraintTokenKind::END_OF_FILE));
+      TokenList.emplace_back(ConstraintToken::ConstraintTokenKind::END_OF_FILE);
     }
 
     return TokenList;
@@ -199,26 +186,26 @@ private:
   static ResultTy munchOperator(const llvm::StringRef &Str) {
     switch (Str.front()) {
     case '-':
-      if (legacy::starts_with(Str, "->")) {
+      if (Str.starts_with("->")) {
         return {ConstraintToken(ConstraintToken::ConstraintTokenKind::IMPLIES),
                 2};
       }
       return {ConstraintToken(ConstraintToken::ConstraintTokenKind::MINUS), 1};
     case '!':
-      if (legacy::starts_with(Str, "!=")) {
+      if (Str.starts_with("!=")) {
         return {
             ConstraintToken(ConstraintToken::ConstraintTokenKind::NOT_EQUAL),
             2};
       }
       return {ConstraintToken(ConstraintToken::ConstraintTokenKind::NOT), 1};
     case '=':
-      if (legacy::starts_with(Str, "=>")) {
+      if (Str.starts_with("=>")) {
         return {ConstraintToken(ConstraintToken::ConstraintTokenKind::IMPLIES),
                 2};
       }
       return {ConstraintToken(ConstraintToken::ConstraintTokenKind::EQUAL), 1};
     case '>':
-      if (legacy::starts_with(Str, ">=")) {
+      if (Str.starts_with(">=")) {
         return {ConstraintToken(
                     ConstraintToken::ConstraintTokenKind::GREATER_EQUAL),
                 2};
@@ -226,11 +213,11 @@ private:
       return {ConstraintToken(ConstraintToken::ConstraintTokenKind::GREATER),
               1};
     case '<':
-      if (legacy::starts_with(Str, "<->") || legacy::starts_with(Str, "<=>")) {
+      if (Str.starts_with("<->") || Str.starts_with("<=>")) {
         return {
             ConstraintToken(ConstraintToken::ConstraintTokenKind::EQUIVALENT),
             3};
-      } else if (legacy::starts_with(Str, "<=")) {
+      } else if (Str.starts_with("<=")) {
         return {
             ConstraintToken(ConstraintToken::ConstraintTokenKind::LESS_EQUAL),
             2};
@@ -294,7 +281,7 @@ static int64_t parseInteger(llvm::StringRef Str,
   }
 
   // If parsing failed, we return minimal or maximal value respectively.
-  if (legacy::starts_with(Str, "-")) {
+  if (Str.starts_with("-")) {
     return std::numeric_limits<int64_t>::min();
   }
   return std::numeric_limits<int64_t>::max();
@@ -337,6 +324,7 @@ private:
       case ConstraintToken::ConstraintTokenKind::ERROR:
         assert(peek().getValue().has_value());
         llvm::errs() << "Lexical error: Unexpected character '"
+                     // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
                      << *peek().getValue() << "'\n";
         return nullptr;
       case ConstraintToken::ConstraintTokenKind::WHITESPACE:
@@ -407,6 +395,7 @@ private:
       case ConstraintToken::ConstraintTokenKind::ERROR:
         assert(peek().getValue().has_value());
         llvm::errs() << "Lexical error: Unexpected character '"
+                     // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
                      << *peek().getValue() << "'\n";
         return nullptr;
       case ConstraintToken::ConstraintTokenKind::END_OF_FILE:
@@ -486,6 +475,7 @@ private:
       case ConstraintToken::ConstraintTokenKind::ERROR:
         assert(peek().getValue().has_value());
         llvm::errs() << "Lexical error: Unexpected character '"
+                     // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
                      << *peek().getValue() << "'\n";
         return nullptr;
       case ConstraintToken::ConstraintTokenKind::END_OF_FILE:
@@ -516,10 +506,12 @@ private:
       case ConstraintToken::ConstraintTokenKind::IDENTIFIER:
         assert(peek().getValue().has_value());
         return std::make_unique<PrimaryFeatureConstraint>(
+            // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
             std::make_unique<Feature>(*next().getValue()));
       case ConstraintToken::ConstraintTokenKind::NUMBER:
         assert(peek().getValue().has_value());
         return std::make_unique<PrimaryIntegerConstraint>(
+            // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
             parseInteger(*next().getValue(), Line));
       case ConstraintToken::ConstraintTokenKind::NOT:
         consume(ConstraintToken::ConstraintTokenKind::NOT);

@@ -12,9 +12,9 @@ namespace vara {
 template <typename ContainerTy,
           typename ContainedTy = typename ContainerTy::value_type::element_type,
           typename IteratorTy =
-              typename std::conditional<std::is_const<ContainerTy>::value,
-                                        typename ContainerTy::const_iterator,
-                                        typename ContainerTy::iterator>::type>
+              std::conditional_t<std::is_const_v<ContainerTy>,
+                                 typename ContainerTy::const_iterator,
+                                 typename ContainerTy::iterator>>
 class UniqueIterator {
 public:
   UniqueIterator(IteratorTy Iterator) : Iterator{Iterator} {}

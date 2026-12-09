@@ -1,9 +1,13 @@
+#include "vara/Configuration/Configuration.h"
 #include "vara/Feature/FeatureModelParser.h"
 #include "vara/Sampling/SampleSetParser.h"
 #include "vara/Sampling/SampleSetWriter.h"
 
+#include "llvm/ADT/StringRef.h"
 #include "llvm/Support/MemoryBuffer.h"
 #include "gtest/gtest.h"
+#include <memory>
+#include <string>
 
 inline std::string getTestResource(llvm::StringRef ResourcePath = "") {
   constexpr const char *BasePath = "resources/";
@@ -15,7 +19,7 @@ inline void testConfigurationOption(
     llvm::StringRef Feature, llvm::StringRef ExpectedValue) {
   auto Value = Config->configurationOptionValue(Feature);
   EXPECT_TRUE(Value);
-  EXPECT_EQ(Value.value(), ExpectedValue.str());
+  EXPECT_EQ(Value, ExpectedValue.str());
 }
 
 namespace vara::sampling {

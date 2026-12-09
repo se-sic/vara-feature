@@ -6,7 +6,7 @@
 #include "llvm/Support/MemoryBuffer.h"
 #include "gtest/gtest.h"
 
-#include <iostream>
+#include <string>
 
 namespace vara::feature {
 
@@ -20,10 +20,10 @@ TEST(XmlWriter, children) {
   FeatureModelXmlWriter FMX = FeatureModelXmlWriter(*FM);
   auto Output = FMX.writeFeatureModel();
   EXPECT_TRUE(Output.has_value());
-  std::string ActualOutput = Output.value();
+  const std::string &ActualOutput = Output.value();
   EXPECT_FALSE(ActualOutput.empty());
 
-  std::string ExpectedOutput = FS.get()->getBuffer().str();
+  const std::string ExpectedOutput = FS.get()->getBuffer().str();
   EXPECT_EQ(ExpectedOutput, ActualOutput);
 }
 
@@ -38,10 +38,10 @@ TEST(XmlWriter, constraints) {
   auto Output = FMX.writeFeatureModel();
 
   EXPECT_TRUE(Output.has_value());
-  std::string ActualOutput = Output.value();
+  const std::string &ActualOutput = Output.value();
   EXPECT_FALSE(ActualOutput.empty());
 
-  std::string ExpectedOutput = FS.get()->getBuffer().str();
+  const std::string ExpectedOutput = FS.get()->getBuffer().str();
   EXPECT_EQ(ExpectedOutput, ActualOutput);
 }
 
@@ -55,10 +55,10 @@ TEST(XmlWriter, excludes) {
   FeatureModelXmlWriter FMX = FeatureModelXmlWriter(*FM);
   auto Output = FMX.writeFeatureModel();
   EXPECT_TRUE(Output.has_value());
-  std::string ActualOutput = Output.value();
+  const std::string &ActualOutput = Output.value();
   EXPECT_FALSE(ActualOutput.empty());
 
-  std::string ExpectedOutput = FS.get()->getBuffer().str();
+  const std::string ExpectedOutput = FS.get()->getBuffer().str();
   EXPECT_EQ(ExpectedOutput, ActualOutput);
 }
 
@@ -71,12 +71,12 @@ TEST(XmlWriter, test) {
   FeatureModelXmlWriter FMX = FeatureModelXmlWriter(*FM);
   auto Output = FMX.writeFeatureModel();
   EXPECT_TRUE(Output.has_value());
-  std::string ActualOutput = Output.value();
+  const std::string &ActualOutput = Output.value();
   EXPECT_FALSE(ActualOutput.empty());
 
   FS = llvm::MemoryBuffer::getFileAsStream(getTestResource("test.xml"));
   EXPECT_TRUE(FS && "Comparison file could not be read");
-  std::string ExpectedOutput = FS.get()->getBuffer().str();
+  const std::string ExpectedOutput = FS.get()->getBuffer().str();
   EXPECT_EQ(ExpectedOutput, ActualOutput);
 }
 

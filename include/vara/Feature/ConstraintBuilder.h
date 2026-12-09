@@ -93,7 +93,7 @@ private:
       return *this;
     }
     *Head = std::make_unique<UnaryBuilderImpl<ConstraintTy>>();
-    Frames.push(std::make_tuple(ConstraintBuilder::MinPrecedence, Head));
+    Frames.emplace(ConstraintBuilder::MinPrecedence, Head);
     Head = (*Head)->next();
     return *this;
   }
@@ -114,7 +114,7 @@ private:
     }
     assert(Head && *Head);
     *Head = std::make_unique<BinaryBuilderImpl<ConstraintTy>>(std::move(*Head));
-    Frames.push(std::make_tuple(Precedence, Head));
+    Frames.emplace(Precedence, Head);
     Head = (*Head)->next();
     return *this;
   }
@@ -174,7 +174,7 @@ public:
       Head = nullptr;
       return *this;
     }
-    Frames.push(std::make_tuple(ConstraintBuilder::MaxPrecedence, Head));
+    Frames.emplace(ConstraintBuilder::MaxPrecedence, Head);
     return *this;
   }
 
@@ -210,7 +210,7 @@ public:
     }
     *Head =
         std::make_unique<PrimaryBuilderImpl<PrimaryIntegerConstraint, int>>(V);
-    Frames.push(std::make_tuple(ConstraintBuilder::MinPrecedence, Head));
+    Frames.emplace(ConstraintBuilder::MinPrecedence, Head);
     return *this;
   }
 
@@ -230,7 +230,7 @@ public:
     *Head = std::make_unique<
         PrimaryBuilderImpl<PrimaryFeatureConstraint, std::unique_ptr<Feature>>>(
         std::make_unique<Feature>(Name));
-    Frames.push(std::make_tuple(ConstraintBuilder::MinPrecedence, Head));
+    Frames.emplace(ConstraintBuilder::MinPrecedence, Head);
     return *this;
   }
 

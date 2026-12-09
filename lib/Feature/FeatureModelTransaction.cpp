@@ -1,8 +1,20 @@
 #include "vara/Feature/FeatureModelTransaction.h"
+#include "vara/Feature/Feature.h"
+#include "vara/Feature/FeatureModel.h"
+#include "vara/Feature/FeatureSourceRange.h"
+#include "vara/Feature/FeatureTreeNode.h"
+#include "vara/Feature/Relationship.h"
 #include "vara/Utils/VariantUtil.h"
+#include "llvm/Support/Casting.h"
 
 #include <algorithm>
-#include <iostream>
+#include <iterator>
+#include <memory>
+#include <optional>
+#include <set>
+#include <string>
+#include <utility>
+#include <variant>
 #include <vector>
 
 namespace vara::feature {
@@ -76,6 +88,9 @@ canBeDeletedRecursively(FeatureModel &FM, detail::FeatureVariantTy &FV,
 
   std::set<FeatureTreeNode *> Intersection;
   auto AllChildrenInSubtree = ActualFeature->getChildren();
+  // llvm::SmallSet iterators do not model std::sentinel_for, so the
+  // std::ranges algorithms cannot be used here.
+  // NOLINTNEXTLINE(modernize-use-ranges)
   std::set_intersection(AllChildrenInSubtree.begin(),
                         AllChildrenInSubtree.end(), OtherFeatures.begin(),
                         OtherFeatures.end(),

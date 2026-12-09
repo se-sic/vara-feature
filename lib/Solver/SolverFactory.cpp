@@ -1,5 +1,13 @@
 #include "vara/Solver/SolverFactory.h"
+#include "vara/Feature/Feature.h"
+#include "vara/Feature/FeatureModel.h"
+#include "vara/Feature/FeatureTreeNode.h"
+#include "vara/Solver/Solver.h"
 #include "vara/Solver/Z3Solver.h"
+
+#include <algorithm>
+#include <memory>
+#include <vector>
 
 namespace vara::solver {
 
@@ -22,8 +30,7 @@ SolverFactory::applyModelOnSolver(const feature::FeatureModel &Model,
 
   // Iterate over all features first
   for (auto *F : Model.features()) {
-    S->addFeature(*F,
-                  std::find(V.begin(), V.end(), F->getName().str()) != V.end());
+    S->addFeature(*F, std::ranges::find(V, F->getName().str()) != V.end());
   }
 
   // Iterate over all constraints

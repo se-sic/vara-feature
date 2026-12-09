@@ -1,11 +1,22 @@
 #include "vara/Feature/FeatureModelParser.h"
 
 #include "Utils/UnittestHelper.h"
+#include "vara/Feature/Constraint.h"
+#include "vara/Feature/Feature.h"
+#include "vara/Feature/FeatureModel.h"
+#include "vara/Feature/FeatureModelBuilder.h"
+#include "vara/Feature/Relationship.h"
 
+#include "llvm/ADT/StringRef.h"
+#include "llvm/Support/Casting.h"
 #include "llvm/Support/MemoryBuffer.h"
 
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
+#include <cassert>
+#include <limits>
+#include <memory>
+#include <variant>
 
 namespace vara::feature {
 

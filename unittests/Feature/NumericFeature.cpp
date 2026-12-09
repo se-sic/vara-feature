@@ -1,13 +1,18 @@
+#include "vara/Feature/Feature.h"
 #include "vara/Feature/FeatureModelBuilder.h"
 
 #include "llvm/Support/Casting.h"
 
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
+#include <cstdint>
+#include <iterator>
+#include <variant>
+#include <vector>
 
 namespace vara::feature {
 TEST(NumericFeature, NumericFeatureBasics) {
-  NumericFeature A("A", NumericFeature::ValueRangeType(0, 1), true);
+  const NumericFeature A("A", NumericFeature::ValueRangeType(0, 1), true);
 
   EXPECT_EQ("A", A.getName());
   EXPECT_TRUE(A.isOptional());
@@ -15,7 +20,7 @@ TEST(NumericFeature, NumericFeatureBasics) {
 }
 
 TEST(NumericFeature, isa) {
-  NumericFeature A("A", NumericFeature::ValueRangeType(0, 1));
+  const NumericFeature A("A", NumericFeature::ValueRangeType(0, 1));
 
   EXPECT_TRUE(llvm::isa<NumericFeature>(A));
   EXPECT_FALSE(llvm::isa<BinaryFeature>(A));
@@ -23,7 +28,7 @@ TEST(NumericFeature, isa) {
 }
 
 TEST(NumericFeature, NumericFeaturePair) {
-  NumericFeature A("A", NumericFeature::ValueRangeType(0, 1));
+  const NumericFeature A("A", NumericFeature::ValueRangeType(0, 1));
 
   ASSERT_TRUE(
       (std::holds_alternative<NumericFeature::ValueRangeType>(A.getValues())));
@@ -33,7 +38,7 @@ TEST(NumericFeature, NumericFeaturePair) {
 }
 
 TEST(NumericFeature, NumericFeatureVector) {
-  NumericFeature A("A", std::vector<int64_t>{0, 1, 2, 3});
+  const NumericFeature A("A", std::vector<int64_t>{0, 1, 2, 3});
 
   ASSERT_TRUE(
       std::holds_alternative<NumericFeature::ValueListType>(A.getValues()));

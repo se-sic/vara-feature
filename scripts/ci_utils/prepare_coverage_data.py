@@ -9,34 +9,24 @@ import glob
 from shutil import which
 
 
-def get_llvm_cov_binary_name() -> str:
+def get_llvm_tool_binary_name(tool: str) -> str:
     """
-    Retrieves the llvm-cov binary name for the current system.
+    Retrieves the binary name of an LLVM tool for the current system,
+    preferring the version matching the compiler in CXX (e.g., clang++-16).
     """
-    possible_binary_names = ["llvm-cov"]
+    possible_binary_names = []
+    cxx_version = os.environ.get('CXX', '').rpartition('-')[2]
+    if cxx_version.isdigit():
+        possible_binary_names.append(f"{tool}-{cxx_version}")
+    possible_binary_names.append(tool)
     possible_binary_names.extend(
-        ["llvm-cov-" + str(x) for x in range(15, 7, -1)])
+        [f"{tool}-{x}" for x in range(30, 7, -1)])
 
     for binary_name in possible_binary_names:
         if which(binary_name) is not None:
             return binary_name
 
-    raise LookupError("Could not find llvm-cov binary.")
-
-
-def get_llvm_profdata_binary_name() -> str:
-    """
-    Retrieves the llvm-profdata binary name for the current system.
-    """
-    possible_binary_names = ["llvm-profdata"]
-    possible_binary_names.extend(
-        ["llvm-profdata-" + str(x) for x in range(15, 7, -1)])
-
-    for binary_name in possible_binary_names:
-        if which(binary_name) is not None:
-            return binary_name
-
-    raise LookupError("Could not find llvm-profdata binary.")
+    raise LookupError(f"Could not find {tool} binary.")
 
 
 def merge_llvm_data():
@@ -46,7 +36,7 @@ def merge_llvm_data():
     llvm-profdata merge --output=merged.profdata profiles/*
     """
     subprocess_cmd = [
-        get_llvm_profdata_binary_name(), "merge", "--output=merged.profdata"
+        get_llvm_tool_binary_name("llvm-profdata"), "merge", "--output=merged.profdata"
     ]
     subprocess_cmd.extend(glob.glob('profiles/*'))
 
@@ -66,7 +56,7 @@ def prepare_clang_coverage_data():
     merge_llvm_data()
 
     subprocess_cmd = [
-        get_llvm_cov_binary_name(), "show", "-instr-profile=merged.profdata"
+        get_llvm_tool_binary_name("llvm-cov"), "show", "-instr-profile=merged.profdata"
     ]
 
     subprocess_cmd.extend(

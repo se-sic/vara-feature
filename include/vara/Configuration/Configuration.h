@@ -65,14 +65,17 @@ public:
     if (isString()) {
       auto ParsedValue = stringValue();
       assert(ParsedValue.has_value() && "Parsing <string> failed.");
+      // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
       ConvertedValue = ParsedValue.value();
     } else if (isBool()) {
       auto ParsedValue = boolValue();
       assert(ParsedValue.has_value() && "Parsing <bool> failed.");
+      // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
       ConvertedValue = ParsedValue.value() ? "true" : "false";
     } else {
       auto ParsedValue = intValue();
       assert(ParsedValue.has_value() && "Parsing <int> failed.");
+      // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
       ConvertedValue = std::to_string(ParsedValue.value());
     }
     return ConvertedValue;

@@ -1,6 +1,14 @@
 #include "vara/Feature/Feature.h"
+#include "vara/Feature/FeatureSourceRange.h"
+#include "llvm/Support/Casting.h"
+#include "llvm/Support/FormatVariadic.h"
 
-#include <iterator>
+#include <algorithm>
+#include <cassert>
+#include <sstream>
+#include <stack>
+#include <string>
+#include <variant>
 
 namespace vara::feature {
 
@@ -10,10 +18,9 @@ std::string Feature::toString() const {
        << "\",\n  optional: " << (Opt ? "true" : "false") << ",\n  ";
   if (hasLocations()) {
     StrS << "locations: ";
-    std::for_each(Locations.begin(), Locations.end(),
-                  [&StrS](const FeatureSourceRange &Fsr) {
-                    StrS << llvm::formatv("[{0}]", Fsr.toString()).str();
-                  });
+    std::ranges::for_each(Locations, [&StrS](const FeatureSourceRange &Fsr) {
+      StrS << llvm::formatv("[{0}]", Fsr.toString()).str();
+    });
     StrS << ",\n  ";
   }
   if (getParentFeature()) {

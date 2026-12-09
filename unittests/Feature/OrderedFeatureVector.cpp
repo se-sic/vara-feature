@@ -1,7 +1,11 @@
 #include "vara/Feature/OrderedFeatureVector.h"
+#include "vara/Feature/Feature.h"
+#include "vara/Feature/FeatureModel.h"
 #include "vara/Feature/FeatureModelBuilder.h"
 
 #include "gtest/gtest.h"
+#include <memory>
+#include <vector>
 
 namespace vara::feature::deprecated {
 
@@ -40,7 +44,7 @@ TEST_F(OrderedFeatureVectorTest, insert) {
   EXPECT_EQ(OFV.size(), FM->size());
   EXPECT_EQ(Expected.size(), FM->size());
   for (const auto *F : OFV) {
-    EXPECT_STREQ(Expected.back()->getName().data(), F->getName().data());
+    EXPECT_EQ(Expected.back()->getName(), F->getName());
     ASSERT_EQ(*Expected.back(), *F);
     Expected.pop_back();
   }
@@ -58,7 +62,7 @@ TEST_F(OrderedFeatureVectorTest, insertFM) {
   EXPECT_EQ(OFV.size(), FM->size());
   EXPECT_EQ(Expected.size(), FM->size());
   for (const auto *F : OFV) {
-    EXPECT_STREQ(Expected.back()->getName().data(), F->getName().data());
+    EXPECT_EQ(Expected.back()->getName(), F->getName());
     ASSERT_EQ(*Expected.back(), *F);
     Expected.pop_back();
   }
@@ -79,7 +83,7 @@ TEST_F(OrderedFeatureVectorTest, insertVariadic) {
   EXPECT_EQ(OFV.size(), FM->size());
   EXPECT_EQ(Expected.size(), FM->size());
   for (const auto *F : OFV) {
-    EXPECT_STREQ(Expected.back()->getName().data(), F->getName().data());
+    EXPECT_EQ(Expected.back()->getName(), F->getName());
     ASSERT_EQ(*Expected.back(), *F);
     Expected.pop_back();
   }

@@ -1,6 +1,8 @@
 #include "vara/Utils/Result.h"
 
 #include "gtest/gtest.h"
+#include <memory>
+#include <utility>
 
 namespace test {
 

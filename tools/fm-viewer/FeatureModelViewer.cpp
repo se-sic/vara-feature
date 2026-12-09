@@ -1,12 +1,17 @@
 #include "vara/Feature/FeatureModel.h"
 
+#include "llvm/ADT/Twine.h"
 #include "llvm/Support/CommandLine.h"
 #include "llvm/Support/Errc.h"
+#include "llvm/Support/ErrorOr.h"
+#include "llvm/Support/GraphWriter.h"
 #include "llvm/Support/InitLLVM.h"
-#include "llvm/Support/MemoryBuffer.h"
 #include "llvm/Support/Program.h"
+#include "llvm/Support/raw_ostream.h"
 
+#include <memory>
 #include <optional>
+#include <string>
 
 static llvm::cl::OptionCategory
     FMViewerCategory("Feature model viewer options");
@@ -40,7 +45,7 @@ static llvm::cl::opt<bool>
          llvm::cl::init(false), llvm::cl::cat(FMViewerCategory));
 
 int main(int Argc, char **Argv) {
-  llvm::InitLLVM X(Argc, Argv);
+  const llvm::InitLLVM X(Argc, Argv);
   llvm::cl::HideUnrelatedOptions(FMViewerCategory);
 
   const char *FlagsEnvVar = "FM_VIEWER_FLAGS";
@@ -82,12 +87,7 @@ int main(int Argc, char **Argv) {
             Viewer.empty() ? llvm::errc::invalid_argument
                            : llvm::sys::findProgramByName(Viewer)) {
       llvm::errs() << "Trying '" << *P << "' program... \n";
-#if __has_include("llvm/ADT/Optional.h")
-      // To stay compatible with older llvm versions
-      llvm::sys::ExecuteNoWait(*P, {*P, Filename}, llvm::None);
-#else
       llvm::sys::ExecuteNoWait(*P, {*P, Filename}, std::nullopt);
-#endif
     } else {
       llvm::DisplayGraph(Filename);
     }

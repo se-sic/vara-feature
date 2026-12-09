@@ -1,9 +1,17 @@
+#include "vara/Feature/FeatureModel.h"
+#include "vara/Feature/Constraint.h"
+#include "vara/Feature/Error.h"
+#include "vara/Feature/Feature.h"
 #include "vara/Feature/FeatureModelBuilder.h"
 #include "vara/Feature/FeatureModelTransaction.h"
+#include "vara/Feature/Relationship.h"
+#include "vara/Utils/Result.h"
 
-#include "llvm/ADT/SetVector.h"
+#include "llvm/Support/Casting.h"
 
 #include "gtest/gtest.h"
+#include <memory>
+#include <vector>
 
 namespace vara::feature {
 
@@ -20,7 +28,7 @@ TEST(FeatureModel, cloneUnique) {
   B.makeFeature<BinaryFeature>("a");
   B.makeFeature<BinaryFeature>("aa")->addEdge("a", "aa");
   B.makeFeature<BinaryFeature>("b");
-  std::unique_ptr<const FeatureModel> FM = B.buildFeatureModel();
+  const std::unique_ptr<const FeatureModel> FM = B.buildFeatureModel();
   ASSERT_TRUE(FM);
 
   auto Clone = FM->clone();
@@ -137,7 +145,7 @@ TEST_F(FeatureModelTest, disjunct) {
 }
 
 TEST_F(FeatureModelTest, disjunctRaw) {
-  BinaryFeature F("B");
+  const BinaryFeature F("B");
 
   EXPECT_NE(*FM->getFeature("a"), F);
   EXPECT_LT(*FM->getFeature("a"), F);
@@ -215,7 +223,7 @@ TEST_F(FeatureModelTest, dfs) {
 
   EXPECT_EQ(Expected.size(), FM->size());
   for (const auto *F : *FM) {
-    EXPECT_STREQ(Expected.back()->getName().data(), F->getName().data());
+    EXPECT_EQ(Expected.back()->getName(), F->getName());
     ASSERT_EQ(*Expected.back(), *F);
     Expected.pop_back();
   }

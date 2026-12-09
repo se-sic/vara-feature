@@ -1,9 +1,21 @@
 #include "vara/Feature/FeatureModelTransaction.h"
+#include "vara/Feature/Error.h"
+#include "vara/Feature/Feature.h"
+#include "vara/Feature/FeatureModel.h"
 #include "vara/Feature/FeatureModelBuilder.h"
+#include "vara/Feature/FeatureSourceRange.h"
+#include "vara/Feature/Relationship.h"
+#include "vara/Utils/Result.h"
+#include "llvm/Support/Casting.h"
 
 #include "gtest/gtest.h"
 
+#include <algorithm>
+#include <cstddef>
+#include <iterator>
 #include <memory>
+#include <utility>
+#include <vector>
 
 namespace vara::feature {
 namespace detail {
@@ -28,7 +40,7 @@ protected:
 };
 
 TEST_F(FeatureModelModificationTest, addFeatureToModel_simpleAdd) {
-  size_t FMSizeBefore = FM->size();
+  const size_t FMSizeBefore = FM->size();
   auto AddMod = FeatureModelModification::makeModification<AddFeatureToModel>(
       std::make_unique<BinaryFeature>("aa"), FM->getFeature("a"));
 
@@ -45,7 +57,7 @@ TEST_F(FeatureModelModificationTest, addFeatureToModel_simpleAdd) {
 }
 
 TEST_F(FeatureModelModificationTest, addFeatureToModel_alreadyPresent) {
-  size_t FMSizeBefore = FM->size();
+  const size_t FMSizeBefore = FM->size();
   auto AddMod = FeatureModelModification::makeModification<AddFeatureToModel>(
       std::make_unique<BinaryFeature>("a"), FM->getFeature("a"));
 
@@ -55,7 +67,7 @@ TEST_F(FeatureModelModificationTest, addFeatureToModel_alreadyPresent) {
 }
 
 TEST_F(FeatureModelModificationTest, addFeatureToModel_twoSuccessivley) {
-  size_t FMSizeBefore = FM->size();
+  const size_t FMSizeBefore = FM->size();
   auto AddModA = FeatureModelModification::makeModification<AddFeatureToModel>(
       std::make_unique<BinaryFeature>("aa"), FM->getFeature("a"));
   auto AddModB = FeatureModelModification::makeModification<AddFeatureToModel>(
@@ -90,7 +102,7 @@ protected:
 };
 
 TEST_F(FeatureModelTransactionCopyTest, createAndDestroyWithoutChange) {
-  size_t FMSizeBefore = FM->size();
+  const size_t FMSizeBefore = FM->size();
 
   auto FT = FeatureModelCopyTransaction::openTransaction(*FM);
   // no change
@@ -101,7 +113,7 @@ TEST_F(FeatureModelTransactionCopyTest, createAndDestroyWithoutChange) {
 }
 
 TEST_F(FeatureModelTransactionCopyTest, addFeatureToModel) {
-  size_t FMSizeBefore = FM->size();
+  const size_t FMSizeBefore = FM->size();
 
   auto FT = FeatureModelCopyTransaction::openTransaction(*FM);
   FT.addFeature(std::make_unique<BinaryFeature>("ab"), FM->getFeature("a"));
@@ -130,7 +142,7 @@ TEST_F(FeatureModelTransactionCopyTest, addFeatureToModel) {
 }
 
 TEST_F(FeatureModelTransactionCopyTest, addFeatureToModelThenAbort) {
-  size_t FMSizeBefore = FM->size();
+  const size_t FMSizeBefore = FM->size();
 
   auto FT = FeatureModelCopyTransaction::openTransaction(*FM);
   FT.addFeature(std::make_unique<BinaryFeature>("ab"), FM->getFeature("a"));
@@ -172,7 +184,7 @@ protected:
 };
 
 TEST_F(FeatureModelTransactionModifyTest, createAndDestroyWithoutChange) {
-  size_t FMSizeBefore = FM->size();
+  const size_t FMSizeBefore = FM->size();
 
   auto FT = FeatureModelModifyTransaction::openTransaction(*FM);
   // no change
@@ -184,7 +196,7 @@ TEST_F(FeatureModelTransactionModifyTest, createAndDestroyWithoutChange) {
 }
 
 TEST_F(FeatureModelTransactionModifyTest, addFeatureToModel) {
-  size_t FMSizeBefore = FM->size();
+  const size_t FMSizeBefore = FM->size();
 
   auto FT = FeatureModelModifyTransaction::openTransaction(*FM);
   FT.addFeature(std::make_unique<BinaryFeature>("ab"), FM->getFeature("a"));
@@ -204,7 +216,7 @@ TEST_F(FeatureModelTransactionModifyTest, addFeatureToModel) {
 }
 
 TEST_F(FeatureModelTransactionModifyTest, addFeatureToModelThenAboard) {
-  size_t FMSizeBefore = FM->size();
+  const size_t FMSizeBefore = FM->size();
 
   auto FT = FeatureModelModifyTransaction::openTransaction(*FM);
   FT.addFeature(std::make_unique<BinaryFeature>("ab"), FM->getFeature("a"));
@@ -258,7 +270,7 @@ TEST_F(FeatureModelMergeTransactionTest, Simple) {
 }
 
 TEST_F(FeatureModelMergeTransactionTest, Idempotence) {
-  size_t FMSizeBefore = FM->size();
+  const size_t FMSizeBefore = FM->size();
 
   auto FMMerged = mergeFeatureModels(*FM, *FM, true);
   ASSERT_TRUE(FMMerged);
@@ -270,13 +282,13 @@ TEST_F(FeatureModelMergeTransactionTest, Idempotence) {
 }
 
 TEST_F(FeatureModelMergeTransactionTest, DifferentLocations) {
-  FeatureSourceRange FSR1("path", {2, 4}, {2, 30});
+  const FeatureSourceRange FSR1("path", {2, 4}, {2, 30});
   FM->getFeature("a")->addLocation(FSR1);
 
-  FeatureSourceRange FSR2("path", {10, 4}, {10, 30});
+  const FeatureSourceRange FSR2("path", {10, 4}, {10, 30});
   FM->getFeature("a")->addLocation(FSR2);
 
-  FeatureSourceRange FSR3("path", {12, 4}, {12, 30});
+  const FeatureSourceRange FSR3("path", {12, 4}, {12, 30});
   FeatureModelBuilder B;
   B.makeFeature<BinaryFeature>("a", true,
                                std::vector<FeatureSourceRange>{FSR1, FSR3});
@@ -297,7 +309,7 @@ TEST_F(FeatureModelMergeTransactionTest, DifferentLocations) {
 }
 
 TEST_F(FeatureModelMergeTransactionTest, MultipleLevels) {
-  size_t FMSizeBefore = FM->size();
+  const size_t FMSizeBefore = FM->size();
 
   FeatureModelBuilder B;
   B.makeFeature<BinaryFeature>("b", true);
@@ -703,8 +715,8 @@ protected:
 };
 
 TEST_F(FeatureModelLocationsTransactionTest, CopyTransactionAddLocation) {
-  FeatureSourceRange FSRA("path", {2, 4}, {2, 10});
-  FeatureSourceRange FSRB("path", {5, 4}, {5, 10});
+  const FeatureSourceRange FSRA("path", {2, 4}, {2, 10});
+  const FeatureSourceRange FSRB("path", {5, 4}, {5, 10});
 
   auto FT = FeatureModelCopyTransaction::openTransaction(*FM);
   auto VA = detail::FeatureVariantTy(FM->getFeature("a"));
@@ -743,8 +755,8 @@ TEST_F(FeatureModelLocationsTransactionTest, CopyTransactionRemoveLocation) {
 }
 
 TEST_F(FeatureModelLocationsTransactionTest, ModifyTransactionAddLocation) {
-  FeatureSourceRange FSRA("path", {2, 4}, {2, 10});
-  FeatureSourceRange FSRB("path", {5, 4}, {5, 10});
+  const FeatureSourceRange FSRA("path", {2, 4}, {2, 10});
+  const FeatureSourceRange FSRB("path", {5, 4}, {5, 10});
 
   auto FT = FeatureModelModifyTransaction::openTransaction(*FM);
   auto VA = detail::FeatureVariantTy(FM->getFeature("a"));
@@ -889,7 +901,7 @@ protected:
 };
 
 TEST_F(FeatureModelTransactionTest, addFeatureToModel) {
-  size_t FMSizeBefore = FM->size();
+  const size_t FMSizeBefore = FM->size();
 
   vara::feature::addFeature(*FM, std::make_unique<BinaryFeature>("ab"),
                             FM->getFeature("a")); // committed automatically
@@ -902,13 +914,13 @@ TEST_F(FeatureModelTransactionTest, addFeatureToModel) {
 }
 
 TEST_F(FeatureModelTransactionTest, addFeaturesToModel) {
-  size_t FMSizeBefore = FM->size();
+  const size_t FMSizeBefore = FM->size();
 
   std::vector<std::pair<std::unique_ptr<Feature>, Feature *>> NewFeatures;
-  NewFeatures.emplace_back(std::make_pair(std::make_unique<BinaryFeature>("ab"),
-                                          FM->getFeature("a")));
-  NewFeatures.emplace_back(std::make_pair(std::make_unique<BinaryFeature>("ac"),
-                                          FM->getFeature("a")));
+  NewFeatures.emplace_back(std::make_unique<BinaryFeature>("ab"),
+                           FM->getFeature("a"));
+  NewFeatures.emplace_back(std::make_unique<BinaryFeature>("ac"),
+                           FM->getFeature("a"));
 
   vara::feature::addFeatures(*FM,
                              std::move(NewFeatures)); // committed automatically
@@ -925,13 +937,13 @@ TEST_F(FeatureModelTransactionTest, addFeaturesToModel) {
 TEST_F(FeatureModelTransactionTest, removeFeatureFromModel) {
   // Prepare Model with two Features
   std::vector<std::pair<std::unique_ptr<Feature>, Feature *>> NewFeatures;
-  NewFeatures.emplace_back(std::make_pair(std::make_unique<BinaryFeature>("ab"),
-                                          FM->getFeature("a")));
-  NewFeatures.emplace_back(std::make_pair(std::make_unique<BinaryFeature>("ac"),
-                                          FM->getFeature("a")));
+  NewFeatures.emplace_back(std::make_unique<BinaryFeature>("ab"),
+                           FM->getFeature("a"));
+  NewFeatures.emplace_back(std::make_unique<BinaryFeature>("ac"),
+                           FM->getFeature("a"));
   vara::feature::addFeatures(*FM,
                              std::move(NewFeatures)); // committed automatically
-  size_t FMSizeBefore = FM->size();
+  const size_t FMSizeBefore = FM->size();
 
   vara::feature::removeFeature(*FM, FM->getFeature("ab"));
 
@@ -955,10 +967,10 @@ TEST_F(FeatureModelTransactionTest, removeFeaturesFromModel) {
                             FM->getFeature("ab"));
   vara::feature::addFeature(*FM, std::make_unique<BinaryFeature>("ae"),
                             FM->getFeature("ad"));
-  size_t FMSizeBefore = FM->size();
+  const size_t FMSizeBefore = FM->size();
 
   // Prepare Features for deletion
-  std::vector<detail::FeatureVariantTy> FeaturesToBeDeleted{
+  const std::vector<detail::FeatureVariantTy> FeaturesToBeDeleted{
       FM->getFeature("ac"), FM->getFeature("ad"), FM->getFeature("ae")};
 
   auto RemainingFeatures =
@@ -987,10 +999,10 @@ TEST_F(FeatureModelTransactionTest, removeFeaturesFromModelNotPossible) {
                             FM->getFeature("ab"));
   vara::feature::addFeature(*FM, std::make_unique<BinaryFeature>("ae"),
                             FM->getFeature("ad"));
-  size_t FMSizeBefore = FM->size();
+  const size_t FMSizeBefore = FM->size();
 
   // Prepare Features for deletion
-  std::vector<detail::FeatureVariantTy> FeaturesToBeDeleted{
+  const std::vector<detail::FeatureVariantTy> FeaturesToBeDeleted{
       FM->getFeature("ad"), FM->getFeature("ac")};
 
   auto RemainingFeatures =
@@ -1019,11 +1031,11 @@ TEST_F(FeatureModelTransactionTest, removeFeaturesFromModelRecursive) {
                             FM->getFeature("ab"));
   vara::feature::addFeature(*FM, std::make_unique<BinaryFeature>("ae"),
                             FM->getFeature("ad"));
-  size_t FMSizeBefore = FM->size();
+  const size_t FMSizeBefore = FM->size();
 
   // Prepare Features for deletion --> ensuring ordering does not matter in
   // recursive mode
-  std::vector<detail::FeatureVariantTy> FeaturesToBeDeleted{
+  const std::vector<detail::FeatureVariantTy> FeaturesToBeDeleted{
       FM->getFeature("ad"), FM->getFeature("ac"), FM->getFeature("ae")};
 
   auto RemainingFeatures =
@@ -1050,11 +1062,11 @@ TEST_F(FeatureModelTransactionTest, removeFeaturesFromModelParentsOnly) {
                             FM->getFeature("ab"));
   vara::feature::addFeature(*FM, std::make_unique<BinaryFeature>("ae"),
                             FM->getFeature("ad"));
-  size_t FMSizeBefore = FM->size();
+  const size_t FMSizeBefore = FM->size();
 
   // Prepare Features for deletion --> ensuring ordering does not matter in
   // recursive mode
-  std::vector<detail::FeatureVariantTy> FeaturesToBeDeleted{
+  const std::vector<detail::FeatureVariantTy> FeaturesToBeDeleted{
       FM->getFeature("ab"), FM->getFeature("ad")};
 
   auto RemainingFeatures =
@@ -1083,10 +1095,10 @@ TEST_F(FeatureModelTransactionTest,
                             FM->getFeature("ab"));
   vara::feature::addFeature(*FM, std::make_unique<BinaryFeature>("ae"),
                             FM->getFeature("ad"));
-  size_t FMSizeBefore = FM->size();
+  const size_t FMSizeBefore = FM->size();
 
   // Prepare Features for deletion
-  std::vector<detail::FeatureVariantTy> FeaturesToBeDeleted{
+  const std::vector<detail::FeatureVariantTy> FeaturesToBeDeleted{
       FM->getFeature("ad"), FM->getFeature("ac")};
 
   auto RemainingFeatures =
@@ -1105,13 +1117,13 @@ TEST_F(FeatureModelTransactionTest,
 }
 
 TEST_F(FeatureModelTransactionTest, addRelationshipToGroup) {
-  size_t FMSizeBefore = FM->size();
+  const size_t FMSizeBefore = FM->size();
 
   std::vector<std::pair<std::unique_ptr<Feature>, Feature *>> NewFeatures;
-  NewFeatures.emplace_back(std::make_pair(std::make_unique<BinaryFeature>("aa"),
-                                          FM->getFeature("a")));
-  NewFeatures.emplace_back(std::make_pair(std::make_unique<BinaryFeature>("ab"),
-                                          FM->getFeature("a")));
+  NewFeatures.emplace_back(std::make_unique<BinaryFeature>("aa"),
+                           FM->getFeature("a"));
+  NewFeatures.emplace_back(std::make_unique<BinaryFeature>("ab"),
+                           FM->getFeature("a"));
   vara::feature::addFeatures(*FM, std::move(NewFeatures));
   ASSERT_EQ(FMSizeBefore + 2, FM->size());
 
@@ -1125,13 +1137,13 @@ TEST_F(FeatureModelTransactionTest, addRelationshipToGroup) {
 }
 
 TEST_F(FeatureModelTransactionTest, removeRelationshipFromGroup) {
-  size_t FMSizeBefore = FM->size();
+  const size_t FMSizeBefore = FM->size();
 
   std::vector<std::pair<std::unique_ptr<Feature>, Feature *>> NewFeatures;
-  NewFeatures.emplace_back(std::make_pair(std::make_unique<BinaryFeature>("aa"),
-                                          FM->getFeature("a")));
-  NewFeatures.emplace_back(std::make_pair(std::make_unique<BinaryFeature>("ab"),
-                                          FM->getFeature("a")));
+  NewFeatures.emplace_back(std::make_unique<BinaryFeature>("aa"),
+                           FM->getFeature("a"));
+  NewFeatures.emplace_back(std::make_unique<BinaryFeature>("ab"),
+                           FM->getFeature("a"));
   vara::feature::addFeatures(*FM, std::move(NewFeatures));
   vara::feature::addRelationship(*FM, FM->getFeature("a"),
                                  Relationship::RelationshipKind::RK_OR);

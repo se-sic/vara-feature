@@ -1,12 +1,14 @@
+#include "vara/Feature/Feature.h"
 #include "vara/Feature/FeatureModelBuilder.h"
 
 #include "llvm/Support/Casting.h"
 
 #include "gtest/gtest.h"
+#include <iterator>
 
 namespace vara::feature {
 TEST(RootFeature, basicAccessors) {
-  RootFeature A("A");
+  const RootFeature A("A");
 
   EXPECT_EQ("A", A.getName());
   EXPECT_FALSE(A.isOptional());
@@ -14,7 +16,7 @@ TEST(RootFeature, basicAccessors) {
 }
 
 TEST(RootFeature, isa) {
-  RootFeature A("A");
+  const RootFeature A("A");
 
   EXPECT_TRUE(llvm::isa<RootFeature>(A));
   EXPECT_FALSE(llvm::isa<BinaryFeature>(A));

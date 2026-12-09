@@ -1,14 +1,14 @@
-#include "vara/Feature/FeatureModel.h"
-#include "vara/Feature/FeatureModelBuilder.h"
+#include "vara/Feature/Feature.h"
+#include "vara/Feature/FeatureSourceRange.h"
 
 #include "gtest/gtest.h"
 
 namespace vara::feature {
 TEST(Feature, equal) {
-  BinaryFeature A0("A");
-  BinaryFeature A1("A");
-  BinaryFeature A2("a");
-  BinaryFeature B("B");
+  const BinaryFeature A0("A");
+  const BinaryFeature A1("A");
+  const BinaryFeature A2("a");
+  const BinaryFeature B("B");
 
   EXPECT_EQ(A0, A1);
   EXPECT_EQ(A0, A2);
@@ -16,14 +16,14 @@ TEST(Feature, equal) {
 }
 
 TEST(Feature, outputString) {
-  BinaryFeature F("Foo", false, {}, "--foo");
+  const BinaryFeature F("Foo", false, {}, "--foo");
 
   EXPECT_EQ(F.getOutputString(), "--foo");
 }
 
 TEST(Feature, locationAccessors) {
-  FeatureSourceRange::FeatureSourceLocation Start(3, 4);
-  FeatureSourceRange::FeatureSourceLocation End(3, 20);
+  const FeatureSourceRange::FeatureSourceLocation Start(3, 4);
+  const FeatureSourceRange::FeatureSourceLocation End(3, 20);
   BinaryFeature TestLCO("TEST", false,
                         {FeatureSourceRange("path", Start, End)});
 
@@ -37,8 +37,8 @@ TEST(Feature, locationAccessors) {
 }
 
 TEST(Feature, locationInit) {
-  FeatureSourceRange::FeatureSourceLocation Start(3, 4);
-  FeatureSourceRange::FeatureSourceLocation End(3, 20);
+  const FeatureSourceRange::FeatureSourceLocation Start(3, 4);
+  const FeatureSourceRange::FeatureSourceLocation End(3, 20);
   BinaryFeature TestLCO("TEST", false,
                         {FeatureSourceRange("path", Start, End)});
 
@@ -57,9 +57,9 @@ TEST(Feature, locationAdd) {
   BinaryFeature TestLCO("TEST", false);
   EXPECT_FALSE(TestLCO.hasLocations());
 
-  FeatureSourceRange::FeatureSourceLocation Start(4, 4);
-  FeatureSourceRange::FeatureSourceLocation End(5, 20);
-  FeatureSourceRange Location("path2", Start, End);
+  const FeatureSourceRange::FeatureSourceLocation Start(4, 4);
+  const FeatureSourceRange::FeatureSourceLocation End(5, 20);
+  const FeatureSourceRange Location("path2", Start, End);
   TestLCO.addLocation(Location);
 
   EXPECT_TRUE(TestLCO.hasLocations());
@@ -71,10 +71,10 @@ TEST(Feature, locationAdd) {
 }
 
 TEST(Feature, locationRemove) {
-  FeatureSourceRange::FeatureSourceLocation Start1(3, 4);
-  FeatureSourceRange::FeatureSourceLocation End1(3, 20);
-  FeatureSourceRange::FeatureSourceLocation Start2(4, 4);
-  FeatureSourceRange::FeatureSourceLocation End2(4, 20);
+  const FeatureSourceRange::FeatureSourceLocation Start1(3, 4);
+  const FeatureSourceRange::FeatureSourceLocation End1(3, 20);
+  const FeatureSourceRange::FeatureSourceLocation Start2(4, 4);
+  const FeatureSourceRange::FeatureSourceLocation End2(4, 20);
   BinaryFeature TestLCO("TEST", false,
                         {FeatureSourceRange("path1", Start1, End1),
                          FeatureSourceRange("path2", Start2, End2)});
@@ -89,12 +89,12 @@ TEST(Feature, locationRemove) {
 }
 
 TEST(Feature, locationUpdate) {
-  FeatureSourceRange::FeatureSourceLocation Start1(3, 4);
-  FeatureSourceRange::FeatureSourceLocation End1(3, 20);
-  FeatureSourceRange::FeatureSourceLocation Start2(4, 4);
-  FeatureSourceRange::FeatureSourceLocation End2(4, 20);
-  FeatureSourceRange Fsr1 = FeatureSourceRange("path1", Start1, End1);
-  FeatureSourceRange Fsr2 = FeatureSourceRange("path2", Start2, End2);
+  const FeatureSourceRange::FeatureSourceLocation Start1(3, 4);
+  const FeatureSourceRange::FeatureSourceLocation End1(3, 20);
+  const FeatureSourceRange::FeatureSourceLocation Start2(4, 4);
+  const FeatureSourceRange::FeatureSourceLocation End2(4, 20);
+  const FeatureSourceRange Fsr1 = FeatureSourceRange("path1", Start1, End1);
+  const FeatureSourceRange Fsr2 = FeatureSourceRange("path2", Start2, End2);
   BinaryFeature TestLCO("TEST", false, {Fsr1});
 
   EXPECT_TRUE(TestLCO.updateLocation(Fsr1, Fsr2));

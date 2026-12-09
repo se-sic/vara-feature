@@ -1,6 +1,14 @@
 #include "vara/Sampling/SampleSetParser.h"
 
-#include "stats.hpp"
+#include "vara/Configuration/Configuration.h"
+#include "vara/Feature/FeatureModel.h"
+#include "llvm/ADT/StringRef.h"
+
+#include <algorithm>
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace vara::sampling {
 
@@ -15,8 +23,7 @@ SampleSetParser::readConfigurations(const feature::FeatureModel &Model,
     auto Config = std::make_unique<vara::feature::Configuration>();
     auto ColumnNames = Row.get_col_names();
     for (auto *F : Model.features()) {
-      if (std::find(ColumnNames.begin(), ColumnNames.end(), F->getName()) !=
-          ColumnNames.end()) {
+      if (std::ranges::find(ColumnNames, F->getName()) != ColumnNames.end()) {
         if (auto Kind = F->getKind();
             Kind == feature::Feature::FeatureKind::FK_BINARY ||
             Kind == feature::Feature::FeatureKind::FK_ROOT) {

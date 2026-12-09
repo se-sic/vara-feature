@@ -70,18 +70,18 @@ public:
       return llvm::formatv("{0}:{1}", getLineNumber(), getColumnOffset());
     }
 
-    inline bool operator==(const FeatureSourceLocation &Other) const {
+    bool operator==(const FeatureSourceLocation &Other) const {
       return getLineNumber() == Other.getLineNumber() &&
              getColumnOffset() == Other.getColumnOffset();
     }
 
-    inline bool operator<(const FeatureSourceLocation &Other) const {
+    bool operator<(const FeatureSourceLocation &Other) const {
       return getLineNumber() < Other.getLineNumber() ||
              (getLineNumber() == Other.getLineNumber() &&
               getColumnOffset() < Other.getColumnOffset());
     }
 
-    inline bool operator>(const FeatureSourceLocation &Other) const {
+    bool operator>(const FeatureSourceLocation &Other) const {
       return Other.operator<(*this);
     }
 
@@ -133,11 +133,11 @@ public:
       return className() + "::" + memberName();
     }
 
-    inline bool operator==(const FeatureMemberOffset &Other) const {
+    bool operator==(const FeatureMemberOffset &Other) const {
       return Member == Other.Member && Class == Other.Class;
     }
 
-    inline bool operator!=(const FeatureMemberOffset &Other) const {
+    bool operator!=(const FeatureMemberOffset &Other) const {
       return !(*this == Other);
     }
 
@@ -191,7 +191,7 @@ public:
 
   FeatureSourceRange(const FeatureSourceRange &L) = default;
   FeatureSourceRange &operator=(const FeatureSourceRange &) = default;
-  FeatureSourceRange(FeatureSourceRange &&) = default;
+  FeatureSourceRange(FeatureSourceRange &&) noexcept = default;
   FeatureSourceRange &operator=(FeatureSourceRange &&) = default;
   virtual ~FeatureSourceRange() = default;
 
@@ -200,7 +200,7 @@ public:
 
   [[nodiscard]] fs::path getPath() const { return Path; }
   void setPath(const std::string &Value) {
-    fs::path P(Value);
+    const fs::path P(Value);
     this->Path = P;
   }
 
@@ -243,13 +243,13 @@ public:
     return StrS.str();
   }
 
-  inline bool operator==(const FeatureSourceRange &Other) const {
+  bool operator==(const FeatureSourceRange &Other) const {
     return CategoryKind == Other.CategoryKind and Path == Other.Path and
            Start == Other.Start and End == Other.End and
            MemberOffset == Other.MemberOffset;
   }
 
-  inline bool operator!=(const FeatureSourceRange &Other) const {
+  bool operator!=(const FeatureSourceRange &Other) const {
     return !(*this == Other);
   }
 

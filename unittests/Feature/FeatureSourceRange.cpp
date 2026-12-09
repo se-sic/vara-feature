@@ -1,6 +1,9 @@
 #include "vara/Feature/FeatureSourceRange.h"
 
 #include "gtest/gtest.h"
+#include <filesystem>
+#include <memory>
+#include <optional>
 
 namespace vara::feature {
 
@@ -17,8 +20,7 @@ TEST(FeatureSourceRange, full) {
       FeatureSourceRange::FeatureSourceLocation(3, 5),
       FeatureSourceRange::Category::inessential,
       FeatureSourceRange::FeatureMemberOffset::createFeatureMemberOffset(
-          "class::memberOffset")
-          .value(),
+          "class::memberOffset"),
       FeatureSourceRange::FeatureRevisionRange(
           "94fe792df46e64f438720295742b3b72c407cab6",
           "1ed40f72e772adaa3adfcc94b9f038e4f3382339"));
@@ -214,17 +216,17 @@ TEST(FeatureSourceRange, comparison) {
   auto L1 = FeatureSourceRange(
       "path1", FeatureSourceRange::FeatureSourceLocation(1, 2),
       FeatureSourceRange::FeatureSourceLocation(1, 20),
-      FeatureSourceRange::Category::inessential, MemOff1.value());
+      FeatureSourceRange::Category::inessential, MemOff1);
 
   auto L2 = FeatureSourceRange(
       "path2", FeatureSourceRange::FeatureSourceLocation(1, 2),
       FeatureSourceRange::FeatureSourceLocation(1, 20),
-      FeatureSourceRange::Category::inessential, MemOff2.value());
+      FeatureSourceRange::Category::inessential, MemOff2);
 
   auto L3 = FeatureSourceRange(
       "path2", FeatureSourceRange::FeatureSourceLocation(1, 2),
       FeatureSourceRange::FeatureSourceLocation(1, 20),
-      FeatureSourceRange::Category::inessential, MemOff3.value());
+      FeatureSourceRange::Category::inessential, MemOff3);
 
   EXPECT_NE(L1, L2);
   EXPECT_NE(L1, L3);

@@ -1,7 +1,11 @@
 #include "vara/Feature/FeatureModelBuilder.h"
 
 #include "Utils/UnittestHelper.h"
+#include "vara/Feature/Constraint.h"
+#include "vara/Feature/Feature.h"
 #include "gtest/gtest.h"
+#include <memory>
+#include <utility>
 
 namespace vara::feature {
 
@@ -95,7 +99,7 @@ TEST(FeatureModelBuilder, addOrConstraint) {
   auto Expected = C->constraint()->toString();
 
   B.addConstraint(std::move(C));
-  std::unique_ptr<const FeatureModel> FM = B.buildFeatureModel();
+  const std::unique_ptr<const FeatureModel> FM = B.buildFeatureModel();
   ASSERT_TRUE(FM);
 
   EXPECT_EQ(
@@ -119,7 +123,7 @@ TEST(FeatureModelBuilder, addNonBooleanConstraint) {
   auto Expected = C->constraint()->toString();
 
   B.addConstraint(std::move(C));
-  std::unique_ptr<const FeatureModel> FM = B.buildFeatureModel();
+  const std::unique_ptr<const FeatureModel> FM = B.buildFeatureModel();
   ASSERT_TRUE(FM);
 
   EXPECT_EQ(
@@ -147,7 +151,7 @@ TEST(FeatureModelBuilder, addMixedConstraint) {
   auto Expected = C->constraint()->toString();
 
   B.addConstraint(std::move(C));
-  std::unique_ptr<const FeatureModel> FM = B.buildFeatureModel();
+  const std::unique_ptr<const FeatureModel> FM = B.buildFeatureModel();
   ASSERT_TRUE(FM);
 
   EXPECT_EQ(FM->mixedConstraints().begin()->constraint()->getRoot()->toString(),

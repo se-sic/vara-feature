@@ -11,9 +11,9 @@ TEST(StepFunctionLexer, error) {
   ASSERT_EQ(TokenList.size(), 2);
 
   EXPECT_EQ(TokenList[0].getKind(), StepFunctionToken::TokenKind::IDENTIFIER);
-  EXPECT_EQ(*TokenList[0].getValue(), "x");
+  EXPECT_EQ(TokenList[0].getValue(), "x");
   EXPECT_EQ(TokenList[1].getKind(), StepFunctionToken::TokenKind::ERROR);
-  EXPECT_EQ(*TokenList[1].getValue(), "#");
+  EXPECT_EQ(TokenList[1].getValue(), "#");
 }
 
 TEST(StepFunctionLexer, end) {
@@ -23,7 +23,7 @@ TEST(StepFunctionLexer, end) {
   ASSERT_EQ(TokenList.size(), 2);
 
   EXPECT_EQ(TokenList[0].getKind(), StepFunctionToken::TokenKind::IDENTIFIER);
-  EXPECT_EQ(*TokenList[0].getValue(), "x");
+  EXPECT_EQ(TokenList[0].getValue(), "x");
   EXPECT_EQ(TokenList[1].getKind(), StepFunctionToken::TokenKind::END_OF_FILE);
 }
 
@@ -45,10 +45,10 @@ protected:
     ASSERT_EQ(TokenList.size(), 4);
 
     EXPECT_EQ(TokenList[0].getKind(), StepFunctionToken::TokenKind::IDENTIFIER);
-    EXPECT_EQ(*TokenList[0].getValue(), "x");
+    EXPECT_EQ(TokenList[0].getValue(), "x");
     EXPECT_EQ(TokenList[1].getKind(), Kind);
     EXPECT_EQ(TokenList[2].getKind(), StepFunctionToken::TokenKind::NUMBER);
-    EXPECT_EQ(*TokenList[2].getValue(), "42");
+    EXPECT_EQ(TokenList[2].getValue(), "42");
     EXPECT_EQ(TokenList[3].getKind(),
               StepFunctionToken::TokenKind::END_OF_FILE);
   }

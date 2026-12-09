@@ -12,7 +12,7 @@ endif()
 
 # CMake CXX options
 set(CMAKE_EXPORT_COMPILE_COMMANDS YES)
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
@@ -131,10 +131,7 @@ find_program(
 add_custom_target(
   tidy-vara-feature
   ${VARA_FEATURE_RUN_CLANG_TIDY}
-  -header-filter=vara/.*
-  lib/*
-  unittests/*
-  tools/*
+  "\"^${CMAKE_CURRENT_SOURCE_DIR}/(lib|unittests|tools)/\""
   WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
   COMMENT "Run clang-tidy over vara-feature files"
 )
@@ -145,7 +142,7 @@ include("vara_feature_macros")
 
 # Include external dependencies
 if(NOT VARA_FEATURE_IN_TREE)
-  set(MIN_LLVM_REQUIRED 14)
+  set(MIN_LLVM_REQUIRED 16)
 
   # Only search for LLVM if we build out of tree
   if(DEFINED LLVM_REQUESTED_VERSION)
@@ -195,7 +192,7 @@ check_std_filesystem_flags(STD_FS_LIB)
 include_directories(include/)
 
 find_package(LibXml2 REQUIRED)
-include_directories(${LIBXML2_INCLUDE_DIR})
+include_directories(SYSTEM ${LIBXML2_INCLUDE_DIR})
 
 include_directories(external/stats/include)
 include_directories(external/gcem/include/)

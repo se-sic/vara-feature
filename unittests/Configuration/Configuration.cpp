@@ -1,10 +1,11 @@
 #include "vara/Configuration/Configuration.h"
 
 #include "gtest/gtest.h"
+#include <string>
 
 namespace vara::feature {
 TEST(Configuration, parsingTest) {
-  std::string ConfigurationString = R"({"baz":"1","foo":"true"})";
+  const std::string ConfigurationString = R"({"baz":"1","foo":"true"})";
   auto Config =
       Configuration::createConfigurationFromString(ConfigurationString);
   EXPECT_TRUE(Config);
@@ -28,15 +29,15 @@ TEST(Configuration, negativeParsingTest) {
 }
 
 TEST(Configuration, dumpTest) {
-  std::string ConfigurationString = R"({"baz":"1","foo":"true"})";
+  const std::string ConfigurationString = R"({"baz":"1","foo":"true"})";
   Configuration Config{};
   Config.setConfigurationOption("baz", "1");
   Config.setConfigurationOption("foo", "true");
-  std::string Dump = Config.dumpToString();
+  const std::string Dump = Config.dumpToString();
   EXPECT_EQ(ConfigurationString, Dump);
   Config.setConfigurationOption("foo_baz", "2");
   EXPECT_EQ(R"({"baz":"1","foo":"true","foo_baz":"2"})", Config.dumpToString());
-  EXPECT_EQ("2", Config.configurationOptionValue("foo_baz").value());
+  EXPECT_EQ("2", Config.configurationOptionValue("foo_baz"));
   EXPECT_FALSE(Config.configurationOptionValue("a").has_value());
   EXPECT_EQ(R"({"baz":"1","foo":"true","foo_baz":"2"})", Config.dumpToString());
 }
@@ -45,7 +46,7 @@ TEST(Configuration, addConfigurationMultipleTimes) {
   Configuration Config{};
   Config.setConfigurationOption("foo", "1");
   Config.setConfigurationOption("foo", "true");
-  EXPECT_EQ("true", Config.configurationOptionValue("foo").value());
+  EXPECT_EQ("true", Config.configurationOptionValue("foo"));
 }
 
 TEST(Configuration, iteratorTest) {

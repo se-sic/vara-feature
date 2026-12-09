@@ -1,11 +1,19 @@
 #include "vara/Feature/FeatureModel.h"
+#include "vara/Feature/Feature.h"
 #include "vara/Feature/FeatureModelBuilder.h"
 #include "vara/Feature/FeatureModelParser.h"
+#include "vara/Feature/FeatureSourceRange.h"
 
 #include "llvm/Support/Casting.h"
 #include "llvm/Support/MemoryBuffer.h"
+#include "llvm/Support/raw_ostream.h"
 
-#include <algorithm>
+#include <cassert>
+#include <memory>
+#include <string>
+#include <system_error>
+#include <utility>
+#include <vector>
 
 //===----------------------------------------------------------------------===//
 //                          FeatureModel
@@ -129,7 +137,7 @@ loadFeatureModelFromBuffer(std::string FileContent) {
 
 std::unique_ptr<FeatureModel> loadFeatureModel(llvm::StringRef Path) {
   auto FStream = llvm::MemoryBuffer::getFileAsStream(Path);
-  if (std::error_code EC = FStream.getError()) {
+  if (const std::error_code EC = FStream.getError()) {
     llvm::errs() << EC.message() << '\n';
     return {};
   }
@@ -149,7 +157,7 @@ bool verifyFeatureModelFromBuffer(std::string FileContent) {
 
 bool verifyFeatureModel(llvm::StringRef Path) {
   auto FStream = llvm::MemoryBuffer::getFileAsStream(Path);
-  if (std::error_code EC = FStream.getError()) {
+  if (const std::error_code EC = FStream.getError()) {
     llvm::errs() << EC.message() << '\n';
     return {};
   }

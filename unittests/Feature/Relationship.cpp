@@ -1,4 +1,7 @@
+#include "vara/Feature/Relationship.h"
+#include "vara/Feature/Feature.h"
 #include "vara/Feature/FeatureModelBuilder.h"
+#include "llvm/Support/Casting.h"
 
 #include "gtest/gtest.h"
 

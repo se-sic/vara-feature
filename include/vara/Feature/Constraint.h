@@ -634,8 +634,8 @@ public:
   virtual ~ConstraintVisitor() = default;
 
   virtual bool visit(BinaryConstraint *C) {
-    bool LHS = C->getLeftOperand()->accept(*this);
-    bool RHS = C->getRightOperand()->accept(*this);
+    const bool LHS = C->getLeftOperand()->accept(*this);
+    const bool RHS = C->getRightOperand()->accept(*this);
     return LHS && RHS;
   }
 
