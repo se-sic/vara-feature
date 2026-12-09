@@ -35,14 +35,14 @@ std::unique_ptr<Configuration> Configuration::createConfigurationFromString(
   llvm::json::Object *Obj = Value.getAsObject();
   for (auto Iterator : *Obj) {
     const std::string First = Iterator.getFirst().str();
-    if (Iterator.getSecond().kind() != llvm::json::Value::Kind::String) {
+    const auto Second = Iterator.getSecond().getAsString();
+    if (!Second.has_value()) {
       llvm::errs() << "The values of the provided json string have to be "
                       "simple strings.\n";
       return nullptr;
     }
-    const std::string Second = Iterator.getSecond().getAsString()->str();
     std::unique_ptr<ConfigurationOption> Option =
-        std::make_unique<ConfigurationOption>(First, Second);
+        std::make_unique<ConfigurationOption>(First, Second->str());
     Conf->addConfigurationOption(std::move(Option));
   }
   return Conf;

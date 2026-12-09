@@ -26,8 +26,8 @@ std::string vara::sampling::SampleSetWriter::writeConfigurations(
   for (size_t ConfigurationCount = 0;
        ConfigurationCount < Configurations.size(); ConfigurationCount++) {
     std::string ConfigurationStringFlags = "[";
-    auto &Configuration = Configurations.at(ConfigurationCount);
-    for (auto *F : FM.features()) {
+    const auto &Configuration = Configurations.at(ConfigurationCount);
+    for (const auto *F : FM.features()) {
       if (auto Value = Configuration->configurationOptionValue(F->getName());
           Value && Value.value() != "false" && !F->getOutputString().empty()) {
         if (ConfigurationStringFlags.size() != 1) {
@@ -41,6 +41,7 @@ std::string vara::sampling::SampleSetWriter::writeConfigurations(
           assert(
               OptionValue.has_value() &&
               "Could not retrieve option value, broken configuration option.");
+          // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
           ConfigurationStringFlags.append(OptionValue.value());
         }
         ConfigurationStringFlags.append("\"");
